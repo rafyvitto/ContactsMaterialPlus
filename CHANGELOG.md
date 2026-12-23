@@ -1,0 +1,50 @@
+# Changelog
+
+All notable changes to ContactsMaterial+ are listed here. Versions follow the app's `versionName`;
+alpha builds are published as GitHub pre-releases.
+
+## [0.1.0-alpha] - 2026-12-23
+
+First public alpha. ContactsMaterial+ is built on [PhoneMaterial+](https://github.com/rafyvitto/PhoneMaterialPlus)
+with all the telephony parts (dialer, call log, in-call screens, voicemail, call blocking and spam screening)
+removed and a full contacts app built in their place.
+
+### Added
+- **Contacts tab:** favorites, A–Z list with section letters and a letter scroller, label filter chips,
+  contact count, and multi-select (star, add to label, share, merge, export, group email, delete).
+- **Search** by name, nickname, number or email, with "Create contact for …" when nothing matches.
+- **Contact page:** Call / Text / Video / Email buttons, all contact info and "About" details, long-press to copy,
+  share as vCard, add to label, add to Home screen, custom ringtone, route to voicemail,
+  separate linked contacts, and delete.
+- **Editor** for new and existing contacts: photo, account to save to, full name fields (prefix, middle, suffix,
+  phonetic, nickname), company, phones, emails, addresses, websites, dates, relations, SIP, labels and notes,
+  with standard or custom types.
+- **Highlights tab:** upcoming birthdays and anniversaries (today, this week, next 60 days) with "send wishes"
+  by text or email, plus recently added or updated contacts.
+- **Fix & manage tab:**
+  - Merge & fix: duplicate suggestions by name, phone number or email; merge one, merge all, or dismiss.
+  - Import `.vcf` files (vCard 2.1 / 3.0 / 4.0) into the account you choose; export all or selected contacts.
+  - Labels: create per account, rename, delete, add and remove members, email a whole label.
+  - Trash: deleted contacts are kept for 30 days and can be restored.
+  - Contacts to display: all accounts or a single account.
+- **Settings:** sort by last name, last name first, phonetic names, default account for new contacts,
+  plus the Appearance options from PhoneMaterial+ (theme, Expressive / Frosted / Liquid Glass, bar shape,
+  accent color, color style).
+- **Works with other apps:** opens contacts from other apps, handles "Add to contacts" and "Edit contact"
+  requests (and returns to the app that asked), and imports `.vcf` files opened from a file manager or chat.
+- Launcher shortcuts for **Create contact** and **Search contacts**.
+- **Foldables & tablets:** two-pane layout with the list on the left and the contact on the right, following the hinge.
+- New app icon, with a themed (monochrome) version for Material You home screens.
+- About screen with credits and a GitHub update checker pointing at this repository.
+- Unit tests for the vCard parser, duplicate detection, birthday dates and search.
+
+### Removed (compared to PhoneMaterial+)
+- Default phone app role, dialpad, call log, incoming / in-call screens, voicemail, call blocking,
+  spam & call screening, RTT, nearby places and libphonenumber. Calls are handed to your phone app.
+
+### Known limitations
+- "Add to contacts" from another app always creates a new contact (no "add to existing" picker yet).
+- The trash only covers contacts deleted inside ContactsMaterial+.
+- Editing a contact that is linked across several accounts changes one copy (the Google one when there is one).
+
+[0.1.0-alpha]: https://github.com/rafyvitto/ContactsMaterialPlus/releases/tag/v0.1.0-alpha

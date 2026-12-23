@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Person of the ContactsMaterial+ icon: frosted fill with one continuous light-green stroke
+    (head ring open at the lower left, flowing into the shoulder). Drawn in 1024-unit artwork
+    coordinates and scaled into the 66dp safe zone of the 108dp adaptive icon.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <group
+        android:scaleX="0.094"
+        android:scaleY="0.094"
+        android:translateX="5.9"
+        android:translateY="6.0">
+
+        <!-- Soft shadow under the figure -->
+        <path
+            android:fillColor="#1F2E3A"
+            android:fillAlpha="0.22"
+            android:pathData="M512,411m-113,0a113,113 0,1 1,226 0a113,113 0,1 1,-226 0 M532,522 C450,537 300,597 292,742 L292,755 L732,755 L732,742 C730,657 690,582 605,539 C585,529 560,522 532,522 Z" />
+
+        <!-- Frosted head and body -->
+        <path android:pathData="M512,394m-113,0a113,113 0,1 1,226 0a113,113 0,1 1,-226 0 M532,505 C450,520 300,580 292,725 L292,738 L732,738 L732,725 C730,640 690,565 605,522 C585,512 560,505 532,505 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endX="512"
+                    android:endY="738"
+                    android:startX="512"
+                    android:startY="281"
+                    android:type="linear">
+                    <item
+                        android:color="#FF93A69A"
+                        android:offset="0" />
+                    <item
+                        android:color="#FF7C9089"
+                        android:offset="0.55" />
+                    <item
+                        android:color="#FF6C8285"
+                        android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Outline: one stroke from the open end of the head ring to the right shoulder -->
+        <path
+            android:pathData="M425,467 A113,113 0,1 1,532 505 C450,520 300,580 292,722 Q292,738 308,738 L716,738 Q732,738 732,722 C730,640 690,565 605,522"
+            android:strokeWidth="24"
+            android:strokeColor="#FFD3DEC6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

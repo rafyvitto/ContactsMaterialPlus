@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_add"
+        android:shortcutId="new_contact"
+        android:shortcutLongLabel="@string/shortcut_new_contact"
+        android:shortcutShortLabel="@string/shortcut_new_contact">
+        <intent
+            android:action="com.rafyvitto.contactsmaterialplus.action.NEW_CONTACT"
+            android:targetClass="com.rafyvitto.contactsmaterialplus.MainActivity"
+            android:targetPackage="com.rafyvitto.contactsmaterialplus" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_search"
+        android:shortcutId="search"
+        android:shortcutLongLabel="@string/shortcut_search"
+        android:shortcutShortLabel="@string/shortcut_search">
+        <intent
+            android:action="com.rafyvitto.contactsmaterialplus.action.SEARCH"
+            android:targetClass="com.rafyvitto.contactsmaterialplus.MainActivity"
+            android:targetPackage="com.rafyvitto.contactsmaterialplus" />
+    </shortcut>
+</shortcuts>

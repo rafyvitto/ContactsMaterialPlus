@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed (Material You) icon: the person outline with a light fill. Only alpha is used. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <group
+        android:scaleX="0.094"
+        android:scaleY="0.094"
+        android:translateX="5.9"
+        android:translateY="6.0">
+
+        <path
+            android:fillAlpha="0.35"
+            android:fillColor="#FF000000"
+            android:pathData="M512,394m-113,0a113,113 0,1 1,226 0a113,113 0,1 1,-226 0 M532,505 C450,520 300,580 292,725 L292,738 L732,738 L732,725 C730,640 690,565 605,522 C585,512 560,505 532,505 Z" />
+
+        <path
+            android:pathData="M425,467 A113,113 0,1 1,532 505 C450,520 300,580 292,722 Q292,738 308,738 L716,738 Q732,738 732,722 C730,640 690,565 605,522"
+            android:strokeWidth="30"
+            android:strokeColor="#FF000000"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">ContactsMaterial+</string>
+    <string name="shortcut_new_contact">Create contact</string>
+    <string name="shortcut_search">Search contacts</string>
+</resources>
