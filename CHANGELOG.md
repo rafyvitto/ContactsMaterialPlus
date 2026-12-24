@@ -3,6 +3,12 @@
 All notable changes to ContactsMaterial+ are listed here. Versions follow the app's `versionName`;
 alpha builds are published as GitHub pre-releases.
 
+## [0.1.1-alpha] - 2026-12-23
+
+### Added
+- **Show labels** option (Settings → Display options): hide the label filter chips at the top of the Contacts tab.
+  It's on by default; turning it off also clears any active label filter so the list goes back to all contacts.
+
 ## [0.1.0-alpha] - 2026-12-23
 
 First public alpha. ContactsMaterial+ is built on [PhoneMaterial+](https://github.com/rafyvitto/PhoneMaterialPlus)
@@ -47,4 +53,5 @@ removed and a full contacts app built in their place.
 - The trash only covers contacts deleted inside ContactsMaterial+.
 - Editing a contact that is linked across several accounts changes one copy (the Google one when there is one).
 
+[0.1.1-alpha]: https://github.com/rafyvitto/ContactsMaterialPlus/releases/tag/v0.1.1-alpha
 [0.1.0-alpha]: https://github.com/rafyvitto/ContactsMaterialPlus/releases/tag/v0.1.0-alpha

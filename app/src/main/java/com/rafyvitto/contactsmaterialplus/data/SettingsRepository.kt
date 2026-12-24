@@ -30,6 +30,8 @@ data class AppSettings(
     val defaultAccount: String? = null,
     /** Show phonetic name fields in the editor. */
     val phoneticNames: Boolean = false,
+    /** Show the label filter chips above the list in the Contacts tab. */
+    val showLabelChips: Boolean = true,
     /** Duplicate suggestions the user dismissed (group keys). */
     val dismissedDuplicates: Set<String> = emptySet(),
 )
@@ -47,6 +49,7 @@ class SettingsRepository(private val context: Context) {
         val accountFilter = stringPreferencesKey("account_filter")
         val defaultAccount = stringPreferencesKey("default_account")
         val phoneticNames = booleanPreferencesKey("phonetic_names")
+        val showLabelChips = booleanPreferencesKey("show_label_chips")
         val dismissedDuplicates = stringPreferencesKey("dismissed_duplicates")
     }
 
@@ -65,6 +68,7 @@ class SettingsRepository(private val context: Context) {
         accountFilter = this[Keys.accountFilter]?.takeIf { it.isNotEmpty() },
         defaultAccount = this[Keys.defaultAccount]?.takeIf { it.isNotEmpty() },
         phoneticNames = this[Keys.phoneticNames] ?: false,
+        showLabelChips = this[Keys.showLabelChips] ?: true,
         dismissedDuplicates = this[Keys.dismissedDuplicates]?.split(SEPARATOR)?.filter { it.isNotBlank() }?.toSet().orEmpty(),
     )
 
@@ -76,6 +80,7 @@ class SettingsRepository(private val context: Context) {
     suspend fun setLastNameFirst(value: Boolean) = context.settingsStore.edit { it[Keys.lastNameFirst] = value }
     suspend fun setSquareBars(value: Boolean) = context.settingsStore.edit { it[Keys.squareBars] = value }
     suspend fun setPhoneticNames(value: Boolean) = context.settingsStore.edit { it[Keys.phoneticNames] = value }
+    suspend fun setShowLabelChips(value: Boolean) = context.settingsStore.edit { it[Keys.showLabelChips] = value }
     suspend fun setAccountFilter(key: String?) = context.settingsStore.edit { it[Keys.accountFilter] = key.orEmpty() }
     suspend fun setDefaultAccount(key: String?) = context.settingsStore.edit { it[Keys.defaultAccount] = key.orEmpty() }
     suspend fun dismissDuplicate(groupKey: String) = context.settingsStore.edit {

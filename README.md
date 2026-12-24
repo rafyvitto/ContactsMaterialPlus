@@ -105,7 +105,7 @@
 
 ### Settings
 - Appearance (theme, design system, bar shape, accent color, color style).
-- Display options: **sort by last name**, **show last name first**, **phonetic names** in the editor.
+- Display options: **sort by last name**, **show last name first**, **show or hide the label chips** in the Contacts tab, **phonetic names** in the editor.
 - Accounts: **contacts to display** and the **default account for new contacts**.
 - **About:** developer & GitHub card, credits, and a built-in **update checker**. It looks for newer releases (including alpha pre-releases) on GitHub when you open About, shows the release notes, and downloads the new APK in your browser.
 

@@ -476,6 +476,11 @@ class ContactsViewModel(app: Application) : AndroidViewModel(app) {
     fun setSortByLastName(v: Boolean) = viewModelScope.launch { container.settings.setSortByLastName(v) }
     fun setLastNameFirst(v: Boolean) = viewModelScope.launch { container.settings.setLastNameFirst(v) }
     fun setPhoneticNames(v: Boolean) = viewModelScope.launch { container.settings.setPhoneticNames(v) }
+    fun setShowLabelChips(v: Boolean) = viewModelScope.launch {
+        // A hidden chip row can't show an active filter, so go back to all contacts.
+        if (!v) labelFilter = null
+        container.settings.setShowLabelChips(v)
+    }
     fun setAccountFilter(key: String?) = viewModelScope.launch {
         container.settings.setAccountFilter(key)
         labelFilter = null

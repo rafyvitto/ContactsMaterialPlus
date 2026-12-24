@@ -83,7 +83,9 @@ fun ContactsTab(
     }
     val all by vm.contacts.collectAsStateWithLifecycle()
     val labels by vm.labels.collectAsStateWithLifecycle()
-    val filter = vm.labelFilter
+    val settings by vm.settings.collectAsStateWithLifecycle()
+    val showChips = settings.showLabelChips
+    val filter = vm.labelFilter.takeIf { showChips }
     val activeLabel = labels.firstOrNull { it.id == filter }
     val contacts = remember(all, filter) { if (filter == null) all else all.filter { filter in it.groupIds } }
     val favorites = remember(contacts, filter) { if (filter == null) contacts.filter { it.starred } else emptyList() }
@@ -124,8 +126,9 @@ fun ContactsTab(
                 bottom = contentPadding.calculateBottomPadding() + 96.dp,
             ),
         ) {
+            // Kept as an (empty) item when hidden so the letter-scroller indexes stay the same.
             item(key = "chips") {
-                LabelChips(
+                if (showChips) LabelChips(
                     labels = labels.map { it.id to "${it.title} (${it.memberCount})" },
                     selected = filter,
                     onSelect = { vm.labelFilter = it },

@@ -20,6 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.AccountCircle
@@ -205,9 +206,10 @@ fun SettingsScreen(vm: ContactsViewModel, onBack: () -> Unit) {
             // ---- Display options -------------------------------------------------------------
             SectionHeader("Display options")
             ExpressiveSegmentedColumn {
-                ToggleRow(0, 3, Icons.Filled.SortByAlpha, "Sort by last name", "Contacts are ordered by surname", settings.sortByLastName, vm::setSortByLastName)
-                ToggleRow(1, 3, Icons.Filled.TextFields, "Last name first", "Show names as \"Last, First\"", settings.lastNameFirst, vm::setLastNameFirst)
-                ToggleRow(2, 3, Icons.Filled.RecordVoiceOver, "Phonetic name", "Show phonetic name fields in the editor", settings.phoneticNames, vm::setPhoneticNames)
+                ToggleRow(0, 4, Icons.Filled.SortByAlpha, "Sort by last name", "Contacts are ordered by surname", settings.sortByLastName, vm::setSortByLastName)
+                ToggleRow(1, 4, Icons.Filled.TextFields, "Last name first", "Show names as \"Last, First\"", settings.lastNameFirst, vm::setLastNameFirst)
+                ToggleRow(2, 4, Icons.AutoMirrored.Filled.Label, "Show labels", "Label filter chips above the Contacts list", settings.showLabelChips, vm::setShowLabelChips)
+                ToggleRow(3, 4, Icons.Filled.RecordVoiceOver, "Phonetic name", "Show phonetic name fields in the editor", settings.phoneticNames, vm::setPhoneticNames)
             }
 
             // ---- Accounts ----------------------------------------------------------------------
