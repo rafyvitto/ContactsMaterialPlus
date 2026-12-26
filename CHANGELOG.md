@@ -3,6 +3,14 @@
 All notable changes to ContactsMaterial+ are listed here. Versions follow the app's `versionName`;
 alpha builds are published as GitHub pre-releases.
 
+## [0.1.2-alpha] - 2026-12-26
+
+### Added
+- **Support me on Ko-fi** button on the About screen, in a new "Support development" card.
+
+### Changed
+- Credits moved from the bottom of About to their own **Credits** page, opened from a card on About.
+
 ## [0.1.1-alpha] - 2026-12-23
 
 ### Added
@@ -53,5 +61,6 @@ removed and a full contacts app built in their place.
 - The trash only covers contacts deleted inside ContactsMaterial+.
 - Editing a contact that is linked across several accounts changes one copy (the Google one when there is one).
 
+[0.1.2-alpha]: https://github.com/rafyvitto/ContactsMaterialPlus/releases/tag/v0.1.2-alpha
 [0.1.1-alpha]: https://github.com/rafyvitto/ContactsMaterialPlus/releases/tag/v0.1.1-alpha
 [0.1.0-alpha]: https://github.com/rafyvitto/ContactsMaterialPlus/releases/tag/v0.1.0-alpha

@@ -232,7 +232,7 @@ fun SettingsScreen(vm: ContactsViewModel, onBack: () -> Unit) {
                 1,
                 Icons.Filled.Info,
                 "About $appName",
-                "Version ${runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "1.0"} · App updates, GitHub & credits",
+                "Version ${runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "1.0"} · App updates, support & credits",
             ) { vm.navigate(Route.About) }
         }
     }

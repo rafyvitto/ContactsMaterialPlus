@@ -28,7 +28,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.LocalCafe
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Code
@@ -37,7 +40,6 @@ import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -88,10 +90,10 @@ import java.net.URL
 
 /**
  * About page (ported from MotoFoldCher's `AboutSettingsContent`): developer & GitHub card, the
- * GitHub Releases update card, and credits.
+ * GitHub Releases update card, a Ko-fi support card, and a link to the Credits page.
  */
 @Composable
-fun AboutScreen(onBack: () -> Unit) {
+fun AboutScreen(onBack: () -> Unit, onOpenCredits: () -> Unit) {
     val context = LocalContext.current
     val versionName = remember { installedVersion(context) }
     val scope = rememberCoroutineScope()
@@ -115,12 +117,97 @@ fun AboutScreen(onBack: () -> Unit) {
         ) {
             DeveloperCard(versionName)
             UpdateCard(versionName, status, onCheck = ::check)
-            HorizontalDivider(Modifier.padding(vertical = 4.dp))
-            Text("Credits", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp))
+            SupportCard()
+            CreditsEntryCard(onClick = onOpenCredits)
+        }
+    }
+}
+
+/** Credits sub-page, opened from About. */
+@Composable
+fun CreditsScreen(onBack: () -> Unit) {
+    PageScaffold(title = "Credits", onBack = onBack) { padding ->
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(padding)
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                "Projects and people this app builds on. Tap one to open it.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 4.dp, bottom = 4.dp),
+            )
             CREDITS.forEach { CreditCard(it) }
         }
     }
 }
+
+// ---- Support & credits entry -----------------------------------------------------------------
+
+@Composable
+private fun SupportCard() {
+    val context = LocalContext.current
+    val cs = MaterialTheme.colorScheme
+    AboutCard(shape = RoundedCornerShape(24.dp), color = cs.tertiaryContainer.copy(alpha = 0.32f)) {
+        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ExpressiveHeroBadge(
+                    Icons.Filled.Favorite,
+                    size = 48.dp,
+                    shape = M3ExpressivePolygons.Sunny,
+                    containerColor = cs.tertiaryContainer,
+                    contentColor = cs.onTertiaryContainer,
+                )
+                Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                    Text("Support development", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        "${stringResource(R.string.app_name)} is free and open source. If you enjoy it, you can buy me a coffee.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.onSurfaceVariant,
+                    )
+                }
+            }
+            ExpressiveButton(onClick = { openUrl(context, KOFI_URL) }, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Filled.LocalCafe, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Support me on Ko-fi", maxLines = 1)
+                Spacer(Modifier.width(8.dp))
+                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun CreditsEntryCard(onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    AboutCard(shape = RoundedCornerShape(24.dp), onClick = onClick) {
+        Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+            ExpressiveHeroBadge(
+                Icons.Filled.Code,
+                size = 48.dp,
+                shape = M3ExpressivePolygons.Clover4Leaf,
+                containerColor = cs.secondaryContainer,
+                contentColor = cs.onSecondaryContainer,
+            )
+            Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                Text("Credits", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(
+                    "${CREDITS.size} open-source projects this app builds on",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = cs.onSurfaceVariant,
+                )
+            }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = cs.onSurfaceVariant)
+        }
+    }
+}
+
+private const val KOFI_URL = "https://ko-fi.com/rafyvitto"
 
 // ---- Developer & GitHub ----------------------------------------------------------------------
 

@@ -59,6 +59,7 @@ import com.rafyvitto.contactsmaterialplus.ui.manage.DuplicatesScreen
 import com.rafyvitto.contactsmaterialplus.ui.manage.TrashScreen
 import com.rafyvitto.contactsmaterialplus.ui.search.SearchScreen
 import com.rafyvitto.contactsmaterialplus.ui.settings.AboutScreen
+import com.rafyvitto.contactsmaterialplus.ui.settings.CreditsScreen
 import com.rafyvitto.contactsmaterialplus.ui.settings.SettingsScreen
 import com.rafyvitto.contactsmaterialplus.ui.theme.HueBlurBackground
 import com.rafyvitto.contactsmaterialplus.ui.theme.LocalGlass
@@ -198,7 +199,8 @@ private fun RouteScreen(
         Route.Duplicates -> DuplicatesScreen(vm, onBack = back)
         Route.Trash -> TrashScreen(vm, onBack = back)
         Route.Settings -> SettingsScreen(vm, onBack = back)
-        Route.About -> AboutScreen(onBack = back)
+        Route.About -> AboutScreen(onBack = back, onOpenCredits = { vm.navigate(Route.Credits) })
+        Route.Credits -> CreditsScreen(onBack = back)
     }
 }
 

@@ -107,7 +107,7 @@
 - Appearance (theme, design system, bar shape, accent color, color style).
 - Display options: **sort by last name**, **show last name first**, **show or hide the label chips** in the Contacts tab, **phonetic names** in the editor.
 - Accounts: **contacts to display** and the **default account for new contacts**.
-- **About:** developer & GitHub card, credits, and a built-in **update checker**. It looks for newer releases (including alpha pre-releases) on GitHub when you open About, shows the release notes, and downloads the new APK in your browser.
+- **About:** developer & GitHub card, a **Support me on Ko-fi** button, a separate **Credits** page, and a built-in **update checker**. It looks for newer releases (including alpha pre-releases) on GitHub when you open About, shows the release notes, and downloads the new APK in your browser.
 
 ### Not included (yet)
 - **Phone features** such as the dialer, call history and voicemail. Those live in [PhoneMaterial+](https://github.com/rafyvitto/PhoneMaterialPlus); ContactsMaterial+ hands calls to whichever phone app you use.
@@ -139,6 +139,10 @@ You may need to allow installing apps from your browser or file manager. Release
    ```
 
 **Tech stack:** Kotlin, Jetpack Compose, Material 3 (Expressive), Material 3 adaptive, Android Contacts Provider (`ContactsContract`), DataStore, Coil 3, graphics-shapes, Haze.
+
+## Support
+
+ContactsMaterial+ is free and open source. If you enjoy it, you can support development on [Ko-fi](https://ko-fi.com/rafyvitto).
 
 ## Credits
 

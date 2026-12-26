@@ -58,6 +58,7 @@ sealed interface Route {
     data object Trash : Route
     data object Settings : Route
     data object About : Route
+    data object Credits : Route
 }
 
 /** Values handed to the editor by an INSERT intent or an "add to contacts" action. */
