@@ -1,5 +1,6 @@
 package com.rafyvitto.contactsmaterialplus.ui.settings
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -24,6 +25,7 @@ import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DarkMode
@@ -67,6 +69,7 @@ import com.rafyvitto.contactsmaterialplus.ui.components.AccountPickerDialog
 import com.rafyvitto.contactsmaterialplus.ui.components.PageScaffold
 import com.rafyvitto.contactsmaterialplus.ui.components.SectionHeader
 import com.rafyvitto.contactsmaterialplus.ui.theme.AccentColorOption
+import com.rafyvitto.contactsmaterialplus.ui.theme.AuroraGlowSlider
 import com.rafyvitto.contactsmaterialplus.ui.theme.ColorStyleOption
 import com.rafyvitto.contactsmaterialplus.ui.theme.DarkThemeOption
 import com.rafyvitto.contactsmaterialplus.ui.theme.DesignSystem
@@ -75,9 +78,11 @@ import com.rafyvitto.contactsmaterialplus.ui.theme.ExpressiveConnectedButtonGrou
 import com.rafyvitto.contactsmaterialplus.ui.theme.ExpressiveSegmentedColumn
 import com.rafyvitto.contactsmaterialplus.ui.theme.ExpressiveSegmentedRow
 import com.rafyvitto.contactsmaterialplus.ui.theme.ExpressiveSwitch
+import com.rafyvitto.contactsmaterialplus.ui.theme.LocalGlass
 import com.rafyvitto.contactsmaterialplus.ui.theme.M3ExpressiveMotion
 import com.rafyvitto.contactsmaterialplus.ui.theme.M3ExpressivePolygons
 import com.rafyvitto.contactsmaterialplus.ui.theme.generateStyledColorScheme
+import kotlin.math.roundToInt
 
 @Composable
 fun SettingsScreen(vm: ContactsViewModel, onBack: () -> Unit) {
@@ -127,6 +132,7 @@ fun SettingsScreen(vm: ContactsViewModel, onBack: () -> Unit) {
                         SettingIcon(
                             when (system) {
                                 DesignSystem.EXPRESSIVE -> Icons.Filled.Palette
+                                DesignSystem.AURORA -> Icons.Filled.AutoAwesome
                                 DesignSystem.FROSTED -> Icons.Filled.AcUnit
                                 DesignSystem.LIQUID -> Icons.Filled.WaterDrop
                             },
@@ -134,6 +140,51 @@ fun SettingsScreen(vm: ContactsViewModel, onBack: () -> Unit) {
                         )
                         SettingText(system.label, system.description, Modifier.weight(1f))
                         if (theme.designSystem == system) Icon(Icons.Filled.Check, contentDescription = "Selected")
+                    }
+                }
+            }
+            AnimatedVisibility(visible = theme.designSystem == DesignSystem.AURORA) {
+                Column {
+                    Spacer(Modifier.height(12.dp))
+                    ExpressiveSegmentedColumn {
+                        ExpressiveSegmentedRow(index = 0, count = 2) {
+                            Column(Modifier.fillMaxWidth()) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text("Aurora rim glow", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                    Text(
+                                        "${(theme.auroraRimGlow * 100f).roundToInt()}%",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.tertiary,
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                }
+                                Spacer(Modifier.height(6.dp))
+                                AuroraGlowSlider(
+                                    value = theme.auroraRimGlow,
+                                    onValueChange = vm::setAuroraRimGlow,
+                                )
+                            }
+                        }
+                        ExpressiveSegmentedRow(
+                            index = 1,
+                            count = 2,
+                            onClick = { vm.setScallopedBadges(!theme.scallopedBadges) },
+                            contentPadding = PaddingValues(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+                        ) {
+                            Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                                Text("Scalloped M3E badges", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Text(
+                                    "Use scalloped Cookie seats in Settings & lists",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            ExpressiveSwitch(checked = theme.scallopedBadges, onCheckedChange = vm::setScallopedBadges)
+                        }
                     }
                 }
             }
@@ -154,7 +205,7 @@ fun SettingsScreen(vm: ContactsViewModel, onBack: () -> Unit) {
                 height = 48.dp,
             )
             Text(
-                if (theme.designSystem.isGlass) {
+                if (theme.designSystem.usesFloatingBar) {
                     "Applies to the search bar and the floating navigation bar"
                 } else {
                     "Applies to the search bar (the navigation bar is the standard Material one on this design)"
@@ -259,17 +310,31 @@ fun SettingsScreen(vm: ContactsViewModel, onBack: () -> Unit) {
 }
 @Composable
 private fun SettingIcon(icon: ImageVector, highlighted: Boolean = false) {
+    val glass = LocalGlass.current
+    val shape = if (glass.isAurora && !glass.scallopedBadges) CircleShape else M3ExpressivePolygons.Cookie9Sided
+    val container = when {
+        glass.isAurora && highlighted -> MaterialTheme.colorScheme.surfaceContainerHighest
+        glass.isAurora -> MaterialTheme.colorScheme.primaryContainer
+        highlighted -> MaterialTheme.colorScheme.primary
+        else -> MaterialTheme.colorScheme.primaryContainer
+    }
+    val tint = when {
+        glass.isAurora && highlighted -> MaterialTheme.colorScheme.tertiary
+        glass.isAurora -> MaterialTheme.colorScheme.primary
+        highlighted -> MaterialTheme.colorScheme.onPrimary
+        else -> MaterialTheme.colorScheme.onPrimaryContainer
+    }
     Box(
         modifier = Modifier
             .size(40.dp)
-            .clip(M3ExpressivePolygons.Cookie9Sided)
-            .background(if (highlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer),
+            .clip(shape)
+            .background(container),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             icon,
             contentDescription = null,
-            tint = if (highlighted) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer,
+            tint = tint,
             modifier = Modifier.size(20.dp),
         )
     }

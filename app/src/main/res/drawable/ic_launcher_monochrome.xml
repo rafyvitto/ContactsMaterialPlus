@@ -1,16 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Themed (Material You) icon: the person outline with a light fill. Only alpha is used. -->
+<!-- Themed (Material You) icon: Cookie9Sided seat with the continuous person silhouette. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
 
+    <path
+        android:fillAlpha="0.16"
+        android:fillColor="#FF000000"
+        android:pathData="M49.97,27.75 C52.37,26.00 55.63,26.00 58.03,27.75 L60.47,29.54 C61.72,30.46 63.21,31.01 64.77,31.11 L67.79,31.30 C70.75,31.50 73.25,33.59 73.96,36.48 L74.68,39.42 C75.05,40.93 75.84,42.31 76.96,43.38 L79.15,45.48 C81.30,47.53 81.86,50.74 80.55,53.41 L79.21,56.12 C78.52,57.52 78.25,59.08 78.41,60.63 L78.74,63.64 C79.07,66.59 77.44,69.41 74.72,70.61 L71.95,71.83 C70.52,72.46 69.31,73.48 68.44,74.77 L66.76,77.29 C65.11,79.76 62.05,80.87 59.19,80.04 L56.29,79.19 C54.79,78.76 53.21,78.76 51.71,79.19 L48.81,80.04 C45.95,80.87 42.89,79.76 41.24,77.29 L39.56,74.77 C38.69,73.48 37.48,72.46 36.05,71.83 L33.28,70.61 C30.56,69.41 28.93,66.59 29.26,63.64 L29.59,60.63 C29.75,59.08 29.48,57.52 28.79,56.12 L27.45,53.41 C26.14,50.74 26.70,47.53 28.85,45.48 L31.04,43.38 C32.16,42.31 32.95,40.93 33.32,39.42 L34.04,36.48 C34.75,33.59 37.25,31.50 40.21,31.30 L43.23,31.11 C44.79,31.01 46.28,30.46 47.53,29.54 Z" />
+
     <group
-        android:scaleX="0.094"
-        android:scaleY="0.094"
-        android:translateX="5.9"
-        android:translateY="6.0">
+        android:scaleX="0.068"
+        android:scaleY="0.068"
+        android:translateX="19.18"
+        android:translateY="19.35">
 
         <path
             android:fillAlpha="0.35"
@@ -19,7 +24,7 @@
 
         <path
             android:pathData="M425,467 A113,113 0,1 1,532 505 C450,520 300,580 292,722 Q292,738 308,738 L716,738 Q732,738 732,722 C730,640 690,565 605,522"
-            android:strokeWidth="30"
+            android:strokeWidth="34"
             android:strokeColor="#FF000000"
             android:strokeLineCap="round"
             android:strokeLineJoin="round" />

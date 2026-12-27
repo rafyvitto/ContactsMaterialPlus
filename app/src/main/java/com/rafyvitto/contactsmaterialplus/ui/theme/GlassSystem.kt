@@ -32,16 +32,23 @@ import kotlin.math.min
  * App-wide look, mirroring MotoFoldCher's launcher Design Systems.
  *
  * - [EXPRESSIVE]: solid Material 3 Expressive tonal surfaces.
+ * - [AURORA]: Aurora Expressive: velvet aubergine surfaces, scalloped M3E medallions, and luminous
+ *   orchid-to-cyan gradient rims derived from the Deep Cookie icon.
  * - [FROSTED]: Material 3 Frosted: milky, heavily blurred acrylic with a lit bevel and fine grain.
  * - [LIQUID]: Liquid Glass: clear refractive glass with tilt-reactive specular rims.
  */
 enum class DesignSystem(val key: String, val label: String, val description: String) {
     EXPRESSIVE("expressive", "Material 3 Expressive", "Solid tonal surfaces"),
+    AURORA("aurora", "Aurora Expressive", "Velvet plum surfaces, scalloped badges & orchid-cyan rims"),
     FROSTED("frosted", "Material 3 Frosted", "Milky frosted acrylic over a soft colour backdrop"),
     LIQUID("liquid", "Liquid Glass", "Clear refractive glass with highlights that follow the tilt of your phone"),
     ;
 
-    val isGlass: Boolean get() = this != EXPRESSIVE
+    val isGlass: Boolean get() = this == FROSTED || this == LIQUID
+    val isAurora: Boolean get() = this == AURORA
+
+    /** Whether this design system uses the floating bottom navigation pill & custom FAB. */
+    val usesFloatingBar: Boolean get() = this != EXPRESSIVE
 
     companion object {
         fun fromKey(key: String?): DesignSystem = entries.firstOrNull { it.key == key } ?: EXPRESSIVE
@@ -49,7 +56,7 @@ enum class DesignSystem(val key: String, val label: String, val description: Str
 }
 
 /**
- * Glass state for the current subtree.
+ * Design-system state for the current subtree.
  *
  * [opaqueScheme] is the solid colour scheme, for popups (menus, dialogs, sheets) that float in their
  * own window, where there's no backdrop to blur and see-through surfaces would be unreadable.
@@ -61,8 +68,12 @@ data class GlassSpec(
     val dark: Boolean = false,
     val opaqueScheme: ColorScheme? = null,
     val hazeState: HazeState? = null,
+    val auroraRimGlow: Float = AuroraDefaults.DEFAULT_RIM_GLOW,
+    val scallopedBadges: Boolean = true,
 ) {
     val active: Boolean get() = mode.isGlass
+    val isAurora: Boolean get() = mode.isAurora
+    val floatingChrome: Boolean get() = mode.usesFloatingBar
 
     /**
      * On glass design systems, turns a solid accent container (primary, secondaryContainer,
@@ -96,14 +107,14 @@ object GlassMath {
         } else {
             floatArrayOf(0.20f, 0.30f, 0.34f, 0.40f, 0.48f, 0.26f)
         }
-        DesignSystem.EXPRESSIVE -> floatArrayOf(1f, 1f, 1f, 1f, 1f, 1f)
+        DesignSystem.EXPRESSIVE, DesignSystem.AURORA -> floatArrayOf(1f, 1f, 1f, 1f, 1f, 1f)
     }
 
     /** Opacity of accent containers on glass ([GlassSpec.tint]). */
     fun accentAlpha(mode: DesignSystem, strong: Boolean): Float = when (mode) {
         DesignSystem.FROSTED -> if (strong) 0.88f else 0.62f
         DesignSystem.LIQUID -> if (strong) 0.80f else 0.46f
-        DesignSystem.EXPRESSIVE -> 1f
+        DesignSystem.EXPRESSIVE, DesignSystem.AURORA -> 1f
     }
 
     /**
@@ -116,7 +127,7 @@ object GlassMath {
     fun chromeFallbackAlpha(mode: DesignSystem, dark: Boolean): Float = when (mode) {
         DesignSystem.FROSTED -> if (dark) 0.72f else 0.78f
         DesignSystem.LIQUID -> if (dark) 0.42f else 0.50f
-        DesignSystem.EXPRESSIVE -> 1f
+        DesignSystem.EXPRESSIVE, DesignSystem.AURORA -> 1f
     }
 }
 
@@ -151,8 +162,9 @@ fun ColorScheme.withGlass(mode: DesignSystem, dark: Boolean): ColorScheme {
  * - Frosted: light hairline.
  * - Liquid Glass: bright top edge fading to a faint bottom edge.
  */
-fun glassBorder(glass: GlassSpec): BorderStroke? = when (glass.mode) {
+fun glassBorder(glass: GlassSpec, emphasized: Boolean = false): BorderStroke? = when (glass.mode) {
     DesignSystem.EXPRESSIVE -> null
+    DesignSystem.AURORA -> auroraBorder(glass, emphasized = emphasized)
     DesignSystem.FROSTED -> BorderStroke(1.dp, Color.White.copy(alpha = if (glass.dark) 0.14f else 0.70f))
     DesignSystem.LIQUID -> BorderStroke(
         1.dp,
@@ -170,7 +182,7 @@ fun glassBorder(glass: GlassSpec): BorderStroke? = when (glass.mode) {
  * Liquid Glass. Drawn behind the card's own translucent fill, so it never washes over text.
  */
 fun Modifier.glassSheen(glass: GlassSpec): Modifier = when (glass.mode) {
-    DesignSystem.EXPRESSIVE -> this
+    DesignSystem.EXPRESSIVE, DesignSystem.AURORA -> this
     DesignSystem.FROSTED -> drawBehind {
         drawRect(
             Brush.verticalGradient(
@@ -294,6 +306,12 @@ fun Modifier.glassSurface(
     val clipped = this.clip(shape)
     return when (glass.mode) {
         DesignSystem.EXPRESSIVE -> clipped.background(color)
+        DesignSystem.AURORA -> clipped.auroraChrome(
+            shape = shape,
+            color = color,
+            glass = glass,
+            emphasized = true,
+        )
         DesignSystem.FROSTED -> {
             val solid = color.copy(alpha = 1f)
             val fill = if (hazeState == null) {

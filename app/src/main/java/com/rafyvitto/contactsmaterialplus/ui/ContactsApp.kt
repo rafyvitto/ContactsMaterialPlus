@@ -61,6 +61,7 @@ import com.rafyvitto.contactsmaterialplus.ui.search.SearchScreen
 import com.rafyvitto.contactsmaterialplus.ui.settings.AboutScreen
 import com.rafyvitto.contactsmaterialplus.ui.settings.CreditsScreen
 import com.rafyvitto.contactsmaterialplus.ui.settings.SettingsScreen
+import com.rafyvitto.contactsmaterialplus.ui.theme.AuroraBackdrop
 import com.rafyvitto.contactsmaterialplus.ui.theme.HueBlurBackground
 import com.rafyvitto.contactsmaterialplus.ui.theme.LocalGlass
 import com.rafyvitto.contactsmaterialplus.ui.theme.M3ExpressiveMotion
@@ -106,6 +107,7 @@ fun ContactsApp(vm: ContactsViewModel) {
 
     val glass = LocalGlass.current
     val appHaze = rememberHazeState()
+    val hasBackdrop = glass.active || glass.isAurora
     Box(Modifier.fillMaxSize()) {
         if (glass.active) {
             // Frosted / Liquid Glass: a soft hue field the see-through surfaces sit on.
@@ -117,9 +119,15 @@ fun ContactsApp(vm: ContactsViewModel) {
                 animated = false,
                 modifier = Modifier.hazeSource(appHaze, zIndex = 0f),
             )
+        } else if (glass.isAurora) {
+            // Aurora Expressive: velvet aubergine canvas with subtle orchid-to-cyan ambient glow.
+            AuroraBackdrop(
+                dark = glass.dark,
+                rimGlow = glass.auroraRimGlow,
+            )
         }
         CompositionLocalProvider(LocalGlass provides glass.copy(hazeState = if (glass.active) appHaze else null)) {
-            AppContent(vm, contactsGranted, requestPermissions, glass.active)
+            AppContent(vm, contactsGranted, requestPermissions, hasBackdrop)
         }
         SnackbarHost(
             snackbar,

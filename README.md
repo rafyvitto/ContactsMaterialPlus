@@ -6,7 +6,7 @@
 
 <p align="center">
   A full contacts app for Android, built with Jetpack Compose and Material 3 Expressive,<br/>
-  with optional <b>Material 3 Frosted</b> and <b>Liquid Glass</b> design systems.
+  with optional <b>Aurora Expressive</b>, <b>Material 3 Frosted</b> and <b>Liquid Glass</b> design systems.
 </p>
 
 <p align="center">
@@ -92,8 +92,9 @@
 - **Contacts to display:** all accounts or a single account.
 
 ### Design & customization
-- **Three design systems** (Settings → Appearance → Design system):
+- **Four design systems** (Settings → Appearance → Design system):
   - **Material 3 Expressive:** solid tonal surfaces, the default.
+  - **Aurora Expressive:** velvet aubergine surfaces, scalloped M3E medallions, and luminous orchid-to-cyan gradient rims with adjustable rim glow and scalloped badge toggle.
   - **Material 3 Frosted:** milky frosted acrylic over a soft color backdrop.
   - **Liquid Glass:** clear glass that bends what's behind it, with highlights that follow the tilt of your phone.
 - On the glass designs, the search bar, floating navigation bar, buttons, chips and list rows are real blurred glass over the content scrolling underneath.

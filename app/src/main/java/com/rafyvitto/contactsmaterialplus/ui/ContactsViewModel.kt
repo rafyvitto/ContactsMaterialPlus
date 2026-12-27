@@ -473,6 +473,8 @@ class ContactsViewModel(app: Application) : AndroidViewModel(app) {
     fun setAccent(o: AccentColorOption) = viewModelScope.launch { container.settings.setAccent(o) }
     fun setColorStyle(o: ColorStyleOption) = viewModelScope.launch { container.settings.setColorStyle(o) }
     fun setDesignSystem(o: DesignSystem) = viewModelScope.launch { container.settings.setDesignSystem(o) }
+    fun setAuroraRimGlow(v: Float) = viewModelScope.launch { container.settings.setAuroraRimGlow(v) }
+    fun setScallopedBadges(v: Boolean) = viewModelScope.launch { container.settings.setScallopedBadges(v) }
     fun setSquareBars(v: Boolean) = viewModelScope.launch { container.settings.setSquareBars(v) }
     fun setSortByLastName(v: Boolean) = viewModelScope.launch { container.settings.setSortByLastName(v) }
     fun setLastNameFirst(v: Boolean) = viewModelScope.launch { container.settings.setLastNameFirst(v) }

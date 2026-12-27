@@ -2,12 +2,16 @@ package com.rafyvitto.contactsmaterialplus
 
 import com.rafyvitto.contactsmaterialplus.ui.home.BarShapeMath
 import com.rafyvitto.contactsmaterialplus.ui.home.HomePagerMotion
+import com.rafyvitto.contactsmaterialplus.ui.theme.AuroraDefaults
+import com.rafyvitto.contactsmaterialplus.ui.theme.AuroraPalette
 import com.rafyvitto.contactsmaterialplus.ui.theme.DesignSystem
 import com.rafyvitto.contactsmaterialplus.ui.theme.FrostedGlassMath
 import com.rafyvitto.contactsmaterialplus.ui.theme.GlassMath
 import com.rafyvitto.contactsmaterialplus.ui.theme.GlassSpec
 import com.rafyvitto.contactsmaterialplus.ui.theme.HueBlurMath
+import com.rafyvitto.contactsmaterialplus.ui.theme.buildAuroraColorScheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -18,6 +22,32 @@ class GlassDesignTest {
         DesignSystem.entries.forEach { assertEquals(it, DesignSystem.fromKey(it.key)) }
         assertEquals(DesignSystem.EXPRESSIVE, DesignSystem.fromKey(null))
         assertEquals(DesignSystem.EXPRESSIVE, DesignSystem.fromKey("bogus"))
+    }
+
+    @Test
+    fun auroraExpressiveHasSignaturePaletteSolidSurfacesAndFloatingChrome() {
+        assertFalse(DesignSystem.AURORA.isGlass)
+        assertTrue(DesignSystem.AURORA.isAurora)
+        assertTrue(DesignSystem.AURORA.usesFloatingBar)
+        for (dark in listOf(true, false)) {
+            GlassMath.surfaceAlphas(DesignSystem.AURORA, dark).forEach { assertEquals(1f, it, 0f) }
+        }
+        val darkScheme = buildAuroraColorScheme(useDark = true)
+        assertEquals(AuroraPalette.Surface, darkScheme.surface)
+        assertEquals(AuroraPalette.Card, darkScheme.surfaceContainerLow)
+        assertEquals(AuroraPalette.Cookie, darkScheme.surfaceContainerHigh)
+        assertEquals(AuroraPalette.Orchid, darkScheme.primary)
+        assertEquals(AuroraPalette.Iris, darkScheme.secondary)
+        assertEquals(AuroraPalette.Cyan, darkScheme.tertiary)
+    }
+
+    @Test
+    fun auroraRimGlowClampsAndScalesMonotonically() {
+        assertEquals(0f, AuroraDefaults.clampRimGlow(-0.5f), 0f)
+        assertEquals(1f, AuroraDefaults.clampRimGlow(1.5f), 0f)
+        assertEquals(0f, AuroraDefaults.heroRimAlpha(0f, dark = true), 0f)
+        assertTrue(AuroraDefaults.heroRimAlpha(0.72f, dark = true) > AuroraDefaults.subtleRimAlpha(0.72f, dark = true))
+        assertTrue(AuroraDefaults.heroRimAlpha(1f, dark = true) > AuroraDefaults.heroRimAlpha(0.5f, dark = true))
     }
 
     @Test
@@ -35,6 +65,7 @@ class GlassDesignTest {
         val accent = androidx.compose.ui.graphics.Color(0xFF6A1B2A)
         val glassSurface = accent.copy(alpha = 0.3f)
         assertEquals(accent, GlassSpec(DesignSystem.EXPRESSIVE).tint(accent))
+        assertEquals(accent, GlassSpec(DesignSystem.AURORA).tint(accent))
         assertEquals(0.46f, GlassSpec(DesignSystem.LIQUID).tint(accent).alpha, 0.01f)
         assertTrue(GlassSpec(DesignSystem.LIQUID).tint(accent, strong = true).alpha > 0.46f)
         assertTrue(GlassSpec(DesignSystem.FROSTED).tint(accent).alpha > GlassSpec(DesignSystem.LIQUID).tint(accent).alpha)

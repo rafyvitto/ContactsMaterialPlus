@@ -25,6 +25,8 @@ data class ThemeOptions(
     val accent: AccentColorOption = AccentColorOption.WALLPAPER,
     val colorStyle: ColorStyleOption = ColorStyleOption.TONAL_SPOT,
     val designSystem: DesignSystem = DesignSystem.EXPRESSIVE,
+    val auroraRimGlow: Float = AuroraDefaults.DEFAULT_RIM_GLOW,
+    val scallopedBadges: Boolean = true,
 )
 
 @Composable
@@ -36,7 +38,8 @@ fun ThemeOptions.resolveDark(): Boolean = when (darkTheme) {
 
 /**
  * Root Material 3 Expressive theme: official [MaterialExpressiveTheme] + [MotionScheme.expressive]
- * layered with MotoFoldCher's seed-based color generator, typography and shape tokens.
+ * layered with MotoFoldCher's seed-based color generator, typography, shape tokens, and the
+ * signature **Aurora Expressive** palette.
  *
  * With the Frosted or Liquid Glass [DesignSystem] it also provides [LocalGlass] and the tilt-driven
  * [LocalLiquidLightState]. When [translucentSurfaces] is true the surface tokens turn see-through
@@ -65,6 +68,8 @@ fun ContactsTheme(
         dark = useDark,
         opaqueScheme = if (glassSurfaces) baseScheme else null,
         hazeState = LocalGlass.current.hazeState,
+        auroraRimGlow = options.auroraRimGlow,
+        scallopedBadges = options.scallopedBadges,
     )
     val light = rememberLiquidLightDirection(enabled = mode == DesignSystem.LIQUID)
     CompositionLocalProvider(LocalGlass provides glass, LocalLiquidLightState provides light) {
@@ -80,9 +85,13 @@ fun ContactsTheme(
 
 /**
  * Generates a Material 3 [ColorScheme] from the selected [AccentColorOption] (wallpaper dynamic seed
- * on Android 12+) and [ColorStyleOption]. Ported from MotoFoldCher's `buildLauncherColorScheme`.
+ * on Android 12+) and [ColorStyleOption], or returns the signature [buildAuroraColorScheme] palette
+ * when [DesignSystem.AURORA] is active.
  */
 fun buildContactsColorScheme(context: Context, options: ThemeOptions, useDark: Boolean): ColorScheme {
+    if (options.designSystem == DesignSystem.AURORA) {
+        return buildAuroraColorScheme(useDark)
+    }
     val dynamicAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val useWallpaper = options.accent == AccentColorOption.WALLPAPER && dynamicAvailable
 

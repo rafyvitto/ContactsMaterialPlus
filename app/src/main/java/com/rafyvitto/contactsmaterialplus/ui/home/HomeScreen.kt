@@ -126,11 +126,11 @@ fun HomeScreen(
     )
     val selecting = vm.selection.isNotEmpty()
 
-    HomeNavigationFrame(glassActive = glass.active, selected = shownTab, badges = badges, onSelect = selectTab) {
+    HomeNavigationFrame(glassActive = glass.floatingChrome, selected = shownTab, badges = badges, onSelect = selectTab) {
         Scaffold(
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = if (glass.isAurora) Color.Transparent else MaterialTheme.colorScheme.surface,
             bottomBar = {
-                if (glass.active) GlassNavBar(selected = shownTab, badges = badges, onSelect = selectTab, squared = settings.squareBars)
+                if (glass.floatingChrome) GlassNavBar(selected = shownTab, badges = badges, onSelect = selectTab, squared = settings.squareBars)
             },
             topBar = {
                 Column(Modifier.statusBarsPadding()) {
@@ -159,7 +159,7 @@ fun HomeScreen(
                     exit = scaleOut(M3ExpressiveMotion.fastSpatial()) + fadeOut(),
                 ) {
                     val create = { vm.navigate(Route.Edit()) }
-                    if (glass.active) {
+                    if (glass.floatingChrome) {
                         GlassCreateFab(onClick = create)
                     } else {
                         MediumFloatingActionButton(
@@ -216,9 +216,11 @@ private fun SearchPill(
     onLabels: () -> Unit,
     squared: Boolean,
 ) {
+    val glass = LocalGlass.current
     var menu by remember { mutableStateOf(false) }
     val corner by animateDpAsState(BarShapeMath.searchCornerDp(squared).dp, M3ExpressiveMotion.defaultSpatial(), label = "searchCorner")
     val shape = RoundedCornerShape(corner)
+    val fill = if (glass.isAurora) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surfaceContainerHigh
     Surface(
         shape = shape,
         color = Color.Transparent,
@@ -227,7 +229,7 @@ private fun SearchPill(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .height(56.dp)
-            .glassSurface(shape, MaterialTheme.colorScheme.surfaceContainerHigh)
+            .glassSurface(shape, fill)
             .clickable(onClick = onSearch),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 20.dp, end = 4.dp)) {

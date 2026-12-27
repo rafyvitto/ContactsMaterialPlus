@@ -211,6 +211,8 @@ private fun LabelChips(
         containerColor = glass.tint(MaterialTheme.colorScheme.surfaceContainerLow),
         selectedContainerColor = glass.tint(MaterialTheme.colorScheme.secondaryContainer),
     )
+    val selectedBorder = com.rafyvitto.contactsmaterialplus.ui.theme.auroraBorder(glass, emphasized = true)
+    val unselectedBorder = com.rafyvitto.contactsmaterialplus.ui.theme.auroraBorder(glass, emphasized = false)
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
@@ -218,14 +220,22 @@ private fun LabelChips(
             .horizontalScroll(rememberScrollState())
             .padding(vertical = 4.dp),
     ) {
-        FilterChip(selected = selected == null, onClick = { onSelect(null) }, label = { Text("All") }, colors = colors)
+        FilterChip(
+            selected = selected == null,
+            onClick = { onSelect(null) },
+            label = { Text("All") },
+            colors = colors,
+            border = if (glass.isAurora) (if (selected == null) selectedBorder else unselectedBorder) else FilterChipDefaults.filterChipBorder(enabled = true, selected = selected == null),
+        )
         labels.forEach { (id, title) ->
+            val isSelected = selected == id
             FilterChip(
-                selected = selected == id,
-                onClick = { onSelect(if (selected == id) null else id) },
+                selected = isSelected,
+                onClick = { onSelect(if (isSelected) null else id) },
                 label = { Text(title, maxLines = 1) },
                 leadingIcon = { Icon(Icons.AutoMirrored.Outlined.Label, contentDescription = null, modifier = Modifier.size(18.dp)) },
                 colors = colors,
+                border = if (glass.isAurora) (if (isSelected) selectedBorder else unselectedBorder) else FilterChipDefaults.filterChipBorder(enabled = true, selected = isSelected),
             )
         }
         FilterChip(
@@ -234,6 +244,7 @@ private fun LabelChips(
             label = { Text("New label") },
             leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp)) },
             colors = colors,
+            border = if (glass.isAurora) unselectedBorder else FilterChipDefaults.filterChipBorder(enabled = true, selected = false),
         )
     }
 }

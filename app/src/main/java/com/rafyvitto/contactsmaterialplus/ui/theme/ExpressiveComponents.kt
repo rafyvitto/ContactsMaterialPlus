@@ -6,8 +6,10 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -26,6 +28,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -115,17 +118,17 @@ fun ExpressiveButton(
     // Frosted / Liquid Glass: enabled, non-outlined buttons are real blurred glass (backdrop blur +
     // bevel / lens rim) tinted with their accent, not just a translucent fill.
     val realGlass = glass.active && enabled && variant != ExpressiveButtonVariant.OUTLINED
-    // On glass a filled button uses the container pair so its label stays readable over any backdrop.
-    val filledGlass = realGlass && variant == ExpressiveButtonVariant.FILLED
+    // On glass / Aurora a filled button uses the container pair so its label stays readable with the luminous rim.
+    val filledContainer = (realGlass || glass.isAurora) && variant == ExpressiveButtonVariant.FILLED
     val targetBg = when (variant) {
-        ExpressiveButtonVariant.FILLED -> if (filledGlass) cs.primaryContainer else cs.primary
+        ExpressiveButtonVariant.FILLED -> if (filledContainer) cs.primaryContainer else cs.primary
         ExpressiveButtonVariant.TONAL -> cs.secondaryContainer
         ExpressiveButtonVariant.OUTLINED -> Color.Transparent
         ExpressiveButtonVariant.ELEVATED -> cs.surfaceContainerLow
         ExpressiveButtonVariant.DESTRUCTIVE -> cs.errorContainer
     }
     val targetFg = when (variant) {
-        ExpressiveButtonVariant.FILLED -> if (filledGlass) cs.onPrimaryContainer else cs.onPrimary
+        ExpressiveButtonVariant.FILLED -> if (filledContainer) cs.onPrimaryContainer else cs.onPrimary
         ExpressiveButtonVariant.TONAL -> cs.onSecondaryContainer
         ExpressiveButtonVariant.OUTLINED, ExpressiveButtonVariant.ELEVATED -> cs.primary
         ExpressiveButtonVariant.DESTRUCTIVE -> cs.onErrorContainer
@@ -149,11 +152,13 @@ fun ExpressiveButton(
         shape = shape,
         color = if (realGlass) Color.Transparent else bg,
         contentColor = fg,
-        shadowElevation = if (variant == ExpressiveButtonVariant.ELEVATED && enabled && !realGlass) 3.dp else 0.dp,
+        shadowElevation = if (variant == ExpressiveButtonVariant.ELEVATED && enabled && !realGlass && !glass.isAurora) 3.dp else 0.dp,
         border = when {
             variant == ExpressiveButtonVariant.OUTLINED ->
-                BorderStroke(1.dp, if (enabled) cs.outline else cs.onSurface.copy(alpha = 0.12f))
+                if (glass.isAurora && enabled) auroraBorder(glass, emphasized = false)
+                else BorderStroke(1.dp, if (enabled) cs.outline else cs.onSurface.copy(alpha = 0.12f))
             realGlass -> null // the glass bevel / lens rim draws the edge
+            glass.isAurora && enabled -> auroraBorder(glass, emphasized = variant == ExpressiveButtonVariant.FILLED)
             else -> glassBorder(glass)
         },
         modifier = modifier
@@ -270,6 +275,8 @@ fun <T> ExpressiveConnectedButtonGroup(
                 when {
                     glass.active && checked -> glass.tint(MaterialTheme.colorScheme.primaryContainer)
                     glass.active -> Color.Transparent
+                    glass.isAurora && checked -> MaterialTheme.colorScheme.primaryContainer
+                    glass.isAurora -> MaterialTheme.colorScheme.surfaceContainerLow
                     checked -> MaterialTheme.colorScheme.primary
                     else -> MaterialTheme.colorScheme.surfaceContainerHigh
                 },
@@ -278,8 +285,9 @@ fun <T> ExpressiveConnectedButtonGroup(
             )
             val fg by animateColorAsState(
                 when {
-                    glass.active && checked -> MaterialTheme.colorScheme.onPrimaryContainer
+                    (glass.active || glass.isAurora) && checked -> MaterialTheme.colorScheme.onPrimaryContainer
                     glass.active -> MaterialTheme.colorScheme.onSurface
+                    glass.isAurora -> MaterialTheme.colorScheme.onSurfaceVariant
                     checked -> MaterialTheme.colorScheme.onPrimary
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 },
@@ -292,6 +300,7 @@ fun <T> ExpressiveConnectedButtonGroup(
                 topEnd = endCorner,
                 bottomEnd = endCorner,
             )
+            val auroraSegBorder = if (glass.isAurora) auroraBorder(glass, emphasized = checked) else null
             Box(
                 modifier = Modifier
                     .weight(animatedWeight.coerceAtLeast(0.5f))
@@ -304,6 +313,7 @@ fun <T> ExpressiveConnectedButtonGroup(
                         },
                     )
                     .background(bg)
+                    .then(auroraSegBorder?.let { Modifier.border(it, shape) } ?: Modifier)
                     .semantics { selected = checked }
                     .pointerInput(item.value, index) {
                         detectTapGestures(
@@ -361,10 +371,20 @@ fun ExpressiveSwitch(
     )
     val thumbProgress by animateFloatAsState(if (checked) 1f else 0f, M3ExpressiveMotion.fastSpatial(), label = "thumbPos")
     val cs = MaterialTheme.colorScheme
+    val glass = LocalGlass.current
+    val useAuroraTrack = glass.isAurora && checked
     val trackColor by animateColorAsState(if (checked) cs.primary else cs.surfaceContainerHighest, M3ExpressiveMotion.fastEffects(), label = "track")
     val borderColor by animateColorAsState(if (checked) Color.Transparent else cs.outline, M3ExpressiveMotion.fastEffects(), label = "border")
     val thumbColor by animateColorAsState(if (checked) cs.onPrimary else cs.outline, M3ExpressiveMotion.fastEffects(), label = "thumb")
-    val iconColor by animateColorAsState(if (checked) cs.primary else cs.surfaceContainerHighest, M3ExpressiveMotion.fastEffects(), label = "icon")
+    val iconColor by animateColorAsState(
+        when {
+            useAuroraTrack -> if (glass.dark) AuroraPalette.Cyan else AuroraPalette.LightOrchid
+            checked -> cs.primary
+            else -> cs.surfaceContainerHighest
+        },
+        M3ExpressiveMotion.fastEffects(),
+        label = "icon",
+    )
 
     val density = LocalDensity.current
     val trackWidth = 52.dp
@@ -396,9 +416,11 @@ fun ExpressiveSwitch(
     ) {
         Surface(
             shape = CircleShape,
-            color = trackColor,
+            color = if (useAuroraTrack) Color.Transparent else trackColor,
             border = if (checked) null else BorderStroke(2.dp, borderColor),
-            modifier = Modifier.size(width = trackWidth, height = 32.dp),
+            modifier = Modifier
+                .size(width = trackWidth, height = 32.dp)
+                .then(if (useAuroraTrack) Modifier.background(auroraHorizontalBrush(glass.dark), CircleShape) else Modifier),
         ) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
                 Box(
@@ -462,8 +484,8 @@ fun ExpressiveSegmentedRow(
         shape = shape,
         color = if (accentGlass) Color.Transparent else bg,
         contentColor = fg,
-        // Frosted / Liquid Glass: hairline rim + soft sheen behind the see-through fill.
-        border = if (accentGlass) null else glassBorder(glass),
+        // Frosted / Liquid Glass: hairline rim + soft sheen; Aurora: orchid-cyan rim (brighter when selected).
+        border = if (accentGlass) null else glassBorder(glass, emphasized = selected),
         modifier = modifier
             .fillMaxWidth()
             .then(
@@ -620,14 +642,84 @@ fun ExpressiveHeroBadge(
     containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
     contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
 ) {
+    val glass = LocalGlass.current
+    val resolvedShape = if (glass.isAurora && !glass.scallopedBadges) CircleShape else shape
     Box(
         modifier = modifier
             .size(size)
-            .clip(shape)
+            .clip(resolvedShape)
             .background(containerColor),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(iconSize))
+    }
+}
+
+/**
+ * Aurora Expressive M3E pill slider with a luminous orchid -> iris -> cyan active gradient track
+ * and a crisp vertical bar handle.
+ */
+@Composable
+fun AuroraGlowSlider(
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val haptics = LocalHapticFeedback.current
+    val glass = LocalGlass.current
+    val cs = MaterialTheme.colorScheme
+    val clamped = AuroraDefaults.clampRimGlow(value)
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(36.dp)
+            .pointerInput(Unit) {
+                detectTapGestures { offset ->
+                    val next = (offset.x / size.width.toFloat()).coerceIn(0f, 1f)
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onValueChange(next)
+                }
+            }
+            .pointerInput(Unit) {
+                detectHorizontalDragGestures { change, _ ->
+                    change.consume()
+                    val next = (change.position.x / size.width.toFloat()).coerceIn(0f, 1f)
+                    onValueChange(next)
+                }
+            },
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        val trackHeight = 14.dp
+        val handleWidth = 4.dp
+        val handleGap = 5.dp
+        val usableWidth = (maxWidth - handleWidth).coerceAtLeast(1.dp)
+        val activeWidth = (usableWidth * clamped - handleGap).coerceAtLeast(0.dp)
+        // Inactive track
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(trackHeight)
+                .clip(CircleShape)
+                .background(cs.surfaceContainerHighest),
+        )
+        // Active orchid-to-cyan gradient track
+        if (activeWidth > 0.dp) {
+            Box(
+                modifier = Modifier
+                    .width(activeWidth)
+                    .height(trackHeight)
+                    .clip(CircleShape)
+                    .background(auroraHorizontalBrush(glass.dark)),
+            )
+        }
+        // Vertical bar handle
+        Box(
+            modifier = Modifier
+                .offset(x = usableWidth * clamped)
+                .size(width = handleWidth, height = 28.dp)
+                .clip(CircleShape)
+                .background(if (glass.dark) Color.White else cs.primary),
+        )
     }
 }
 

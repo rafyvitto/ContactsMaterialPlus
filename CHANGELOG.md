@@ -3,6 +3,17 @@
 All notable changes to ContactsMaterial+ are listed here. Versions follow the app's `versionName`;
 alpha builds are published as GitHub pre-releases.
 
+## [0.1.3-alpha] - 2026-12-27
+
+### Added
+- **Aurora Expressive** signature design system (Settings → Appearance → Design system): velvet aubergine surfaces,
+  scalloped M3E medallions, luminous orchid-to-cyan gradient rims, an **Aurora rim glow** slider, and a
+  **Scalloped M3E badges** toggle, with harmonized dark and light palettes.
+
+### Changed
+- Redesigned the app icon and Material You monochrome icon to the **Deep Cookie** Material 3 Expressive style
+  with a `Cookie9Sided` tonal seat and magenta-to-cyan gradient person silhouette.
+
 ## [0.1.2-alpha] - 2026-12-26
 
 ### Added
@@ -61,6 +72,7 @@ removed and a full contacts app built in their place.
 - The trash only covers contacts deleted inside ContactsMaterial+.
 - Editing a contact that is linked across several accounts changes one copy (the Google one when there is one).
 
+[0.1.3-alpha]: https://github.com/rafyvitto/ContactsMaterialPlus/releases/tag/v0.1.3-alpha
 [0.1.2-alpha]: https://github.com/rafyvitto/ContactsMaterialPlus/releases/tag/v0.1.2-alpha
 [0.1.1-alpha]: https://github.com/rafyvitto/ContactsMaterialPlus/releases/tag/v0.1.1-alpha
 [0.1.0-alpha]: https://github.com/rafyvitto/ContactsMaterialPlus/releases/tag/v0.1.0-alpha

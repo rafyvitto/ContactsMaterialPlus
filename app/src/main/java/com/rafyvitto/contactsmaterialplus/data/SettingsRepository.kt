@@ -4,9 +4,11 @@ import android.content.Context
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.rafyvitto.contactsmaterialplus.ui.theme.AccentColorOption
+import com.rafyvitto.contactsmaterialplus.ui.theme.AuroraDefaults
 import com.rafyvitto.contactsmaterialplus.ui.theme.ColorStyleOption
 import com.rafyvitto.contactsmaterialplus.ui.theme.DarkThemeOption
 import com.rafyvitto.contactsmaterialplus.ui.theme.DesignSystem
@@ -43,6 +45,8 @@ class SettingsRepository(private val context: Context) {
         val accent = stringPreferencesKey("accent")
         val colorStyle = stringPreferencesKey("color_style")
         val designSystem = stringPreferencesKey("design_system")
+        val auroraRimGlow = floatPreferencesKey("aurora_rim_glow")
+        val scallopedBadges = booleanPreferencesKey("scalloped_badges")
         val sortByLastName = booleanPreferencesKey("sort_last_name")
         val lastNameFirst = booleanPreferencesKey("last_name_first")
         val squareBars = booleanPreferencesKey("square_bars")
@@ -61,6 +65,8 @@ class SettingsRepository(private val context: Context) {
             accent = AccentColorOption.fromKey(this[Keys.accent]),
             colorStyle = ColorStyleOption.fromKey(this[Keys.colorStyle]),
             designSystem = DesignSystem.fromKey(this[Keys.designSystem]),
+            auroraRimGlow = AuroraDefaults.clampRimGlow(this[Keys.auroraRimGlow] ?: AuroraDefaults.DEFAULT_RIM_GLOW),
+            scallopedBadges = this[Keys.scallopedBadges] ?: true,
         ),
         sortByLastName = this[Keys.sortByLastName] ?: false,
         lastNameFirst = this[Keys.lastNameFirst] ?: false,
@@ -76,6 +82,8 @@ class SettingsRepository(private val context: Context) {
     suspend fun setAccent(option: AccentColorOption) = context.settingsStore.edit { it[Keys.accent] = option.key }
     suspend fun setColorStyle(option: ColorStyleOption) = context.settingsStore.edit { it[Keys.colorStyle] = option.key }
     suspend fun setDesignSystem(option: DesignSystem) = context.settingsStore.edit { it[Keys.designSystem] = option.key }
+    suspend fun setAuroraRimGlow(value: Float) = context.settingsStore.edit { it[Keys.auroraRimGlow] = AuroraDefaults.clampRimGlow(value) }
+    suspend fun setScallopedBadges(value: Boolean) = context.settingsStore.edit { it[Keys.scallopedBadges] = value }
     suspend fun setSortByLastName(value: Boolean) = context.settingsStore.edit { it[Keys.sortByLastName] = value }
     suspend fun setLastNameFirst(value: Boolean) = context.settingsStore.edit { it[Keys.lastNameFirst] = value }
     suspend fun setSquareBars(value: Boolean) = context.settingsStore.edit { it[Keys.squareBars] = value }

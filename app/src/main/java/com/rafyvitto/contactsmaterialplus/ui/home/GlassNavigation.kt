@@ -176,15 +176,17 @@ internal fun GlassNavBar(selected: HomeTab, badges: TabBadges, onSelect: (HomeTa
             .navigationBarsPadding()
             .padding(horizontal = 20.dp, vertical = 10.dp),
     ) {
+        val barFill = if (glass.isAurora) cs.surfaceContainerLow else cs.surfaceContainer
         BoxWithConstraints(
             Modifier
                 .fillMaxWidth()
                 .height(BarShapeMath.NAV_HEIGHT_DP.dp)
-                .glassSurface(barShape, cs.surfaceContainer, tintAlpha = 0.28f, refraction = 0.45f)
+                .glassSurface(barShape, barFill, tintAlpha = 0.28f, refraction = 0.45f)
                 .padding(BarShapeMath.NAV_INSET_DP.dp),
         ) {
             val itemWidth = maxWidth / TABS.size
             val indicatorX by animateDpAsState(itemWidth * selectedIndex, M3ExpressiveMotion.defaultSpatial(), label = "navIndicator")
+            val indicatorBorder = glassBorder(glass, emphasized = glass.isAurora)
             Box(
                 Modifier
                     .offset { androidx.compose.ui.unit.IntOffset(indicatorX.roundToPx(), 0) }
@@ -192,7 +194,7 @@ internal fun GlassNavBar(selected: HomeTab, badges: TabBadges, onSelect: (HomeTa
                     .fillMaxHeight()
                     .clip(indicatorShape)
                     .background(glass.tint(cs.secondaryContainer))
-                    .then(glassBorder(glass)?.let { Modifier.border(it, indicatorShape) } ?: Modifier),
+                    .then(indicatorBorder?.let { Modifier.border(it, indicatorShape) } ?: Modifier),
             )
             Row(Modifier.fillMaxSize()) {
                 TABS.forEach { spec ->

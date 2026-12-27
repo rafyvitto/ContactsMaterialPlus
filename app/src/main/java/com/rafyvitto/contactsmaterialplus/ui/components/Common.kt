@@ -58,9 +58,10 @@ fun PageScaffold(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val glass = com.rafyvitto.contactsmaterialplus.ui.theme.LocalGlass.current
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = if (glass.isAurora) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surface,
         topBar = {
             LargeFlexibleTopAppBar(
                 title = { Text(title, fontWeight = FontWeight.Bold) },
@@ -75,8 +76,8 @@ fun PageScaffold(
                 actions = actions,
                 scrollBehavior = scrollBehavior,
                 colors = TopAppBarDefaults.topAppBarColors(
-                    // On glass the page itself is already a see-through veil; don't stack another.
-                    containerColor = if (com.rafyvitto.contactsmaterialplus.ui.theme.LocalGlass.current.active) {
+                    // On glass / Aurora the page backdrop already sits behind the scaffold.
+                    containerColor = if (glass.active || glass.isAurora) {
                         androidx.compose.ui.graphics.Color.Transparent
                     } else {
                         MaterialTheme.colorScheme.surface
