@@ -24,6 +24,10 @@
 
 ---
 
+<p align="center">
+  <img src="docs/feature-showcase.svg" width="920" alt="Animated feature showcase of ContactsMaterial+: Contacts &amp; Search, Contact Page &amp; Quick Actions, Highlights &amp; Birthdays, Fix &amp; Manage, and Three Design Systems &amp; Foldable Two-Pane UI" />
+</p>
+
 ## Screenshots
 
 > Contact photos, names and phone numbers have been blurred for privacy. All screenshots use the Material 3 Frosted design.
