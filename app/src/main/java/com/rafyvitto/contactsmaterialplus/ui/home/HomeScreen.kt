@@ -44,6 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,9 +53,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -126,11 +132,62 @@ fun HomeScreen(
     )
     val selecting = vm.selection.isNotEmpty()
 
-    HomeNavigationFrame(glassActive = glass.floatingChrome, selected = shownTab, badges = badges, onSelect = selectTab) {
+    val floatingChrome = glass.floatingChrome
+    val oneUiNav = settings.oneUiNavBar
+    val useFloatingBar = floatingChrome || oneUiNav
+    val navHaze = if (glass.active) (glass.hazeState ?: appHazeFallback) else appHazeFallback
+
+    val density = LocalDensity.current
+    var oneUiNavVisible by remember { mutableStateOf(true) }
+    var oneUiScrollAccum by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(shownTab, oneUiNav, selecting) {
+        oneUiNavVisible = true
+        oneUiScrollAccum = 0f
+    }
+    val oneUiNestedScroll = remember(oneUiNav, density) {
+        val hidePx = with(density) { OneUiScrollFadeMath.HIDE_THRESHOLD_DP.dp.toPx() }
+        val showPx = with(density) { OneUiScrollFadeMath.SHOW_THRESHOLD_DP.dp.toPx() }
+        object : NestedScrollConnection {
+            override fun onPostScroll(
+                consumed: Offset,
+                available: Offset,
+                source: NestedScrollSource,
+            ): Offset {
+                if (oneUiNav && consumed.y != 0f) {
+                    val (nextVisible, nextAccum) = OneUiScrollFadeMath.step(
+                        visible = oneUiNavVisible,
+                        accumPx = oneUiScrollAccum,
+                        dyPx = consumed.y,
+                        hideThresholdPx = hidePx,
+                        showThresholdPx = showPx,
+                    )
+                    oneUiNavVisible = nextVisible
+                    oneUiScrollAccum = nextAccum
+                }
+                return Offset.Zero
+            }
+        }
+    }
+
+    HomeNavigationFrame(glassActive = useFloatingBar, selected = shownTab, badges = badges, onSelect = selectTab) {
         Scaffold(
             containerColor = if (glass.isAurora) Color.Transparent else MaterialTheme.colorScheme.surface,
             bottomBar = {
-                if (glass.floatingChrome) GlassNavBar(selected = shownTab, badges = badges, onSelect = selectTab, squared = settings.squareBars)
+                when {
+                    oneUiNav -> OneUiNavBar(
+                        selected = shownTab,
+                        badges = badges,
+                        onSelect = selectTab,
+                        hazeState = navHaze,
+                        visible = oneUiNavVisible,
+                    )
+                    floatingChrome -> GlassNavBar(
+                        selected = shownTab,
+                        badges = badges,
+                        onSelect = selectTab,
+                        squared = settings.squareBars,
+                    )
+                }
             },
             topBar = {
                 Column(Modifier.statusBarsPadding()) {
@@ -159,7 +216,7 @@ fun HomeScreen(
                     exit = scaleOut(M3ExpressiveMotion.fastSpatial()) + fadeOut(),
                 ) {
                     val create = { vm.navigate(Route.Edit()) }
-                    if (glass.floatingChrome) {
+                    if (floatingChrome) {
                         GlassCreateFab(onClick = create)
                     } else {
                         MediumFloatingActionButton(
@@ -173,36 +230,47 @@ fun HomeScreen(
                 }
             },
         ) { padding ->
-            HorizontalPager(
-                state = pagerState,
-                key = { TABS[it].tab },
-                userScrollEnabled = !selecting,
-                // The lists are a Haze layer above the hue backdrop, so the glass chrome blurs them.
-                modifier = Modifier
-                    .fillMaxSize()
-                    .then(if (glass.active) Modifier.hazeSource(glass.hazeState ?: appHazeFallback, zIndex = 1f) else Modifier),
-            ) { page ->
-                Box(
-                    Modifier
+            Box(Modifier.fillMaxSize()) {
+                HorizontalPager(
+                    state = pagerState,
+                    key = { TABS[it].tab },
+                    userScrollEnabled = !selecting,
+                    // The lists are a Haze layer above the hue backdrop, so the glass chrome and
+                    // One UI bottom blur dissolve whatever scrolls underneath them.
+                    modifier = Modifier
                         .fillMaxSize()
-                        .graphicsLayer {
-                            val f = HomePagerMotion.distance(pagerState.currentPage, pagerState.currentPageOffsetFraction, page)
-                            alpha = HomePagerMotion.alpha(f)
-                            val s = HomePagerMotion.scale(f)
-                            scaleX = s
-                            scaleY = s
-                        },
-                ) {
-                    when (TABS[page].tab) {
-                        HomeTab.CONTACTS -> ContactsTab(
-                            vm = vm,
-                            contentPadding = padding,
-                            hasPermission = hasContactsPermission,
-                            onRequestPermission = onRequestPermissions,
-                        )
-                        HomeTab.HIGHLIGHTS -> HighlightsTab(vm = vm, contentPadding = padding)
-                        HomeTab.MANAGE -> ManageTab(vm = vm, contentPadding = padding)
+                        .then(if (oneUiNav) Modifier.nestedScroll(oneUiNestedScroll) else Modifier)
+                        .then(if (glass.active || oneUiNav) Modifier.hazeSource(navHaze, zIndex = 1f) else Modifier),
+                ) { page ->
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .graphicsLayer {
+                                val f = HomePagerMotion.distance(pagerState.currentPage, pagerState.currentPageOffsetFraction, page)
+                                alpha = HomePagerMotion.alpha(f)
+                                val s = HomePagerMotion.scale(f)
+                                scaleX = s
+                                scaleY = s
+                            },
+                    ) {
+                        when (TABS[page].tab) {
+                            HomeTab.CONTACTS -> ContactsTab(
+                                vm = vm,
+                                contentPadding = padding,
+                                hasPermission = hasContactsPermission,
+                                onRequestPermission = onRequestPermissions,
+                            )
+                            HomeTab.HIGHLIGHTS -> HighlightsTab(vm = vm, contentPadding = padding)
+                            HomeTab.MANAGE -> ManageTab(vm = vm, contentPadding = padding)
+                        }
                     }
+                }
+                if (oneUiNav) {
+                    OneUiBottomBlurBackdrop(
+                        hazeState = navHaze,
+                        visible = oneUiNavVisible,
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    )
                 }
             }
         }

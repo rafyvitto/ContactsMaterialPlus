@@ -26,6 +26,8 @@ data class AppSettings(
     val lastNameFirst: Boolean = false,
     /** Squared corners (instead of pill ends) on the search bar and the bottom navigation bar. */
     val squareBars: Boolean = false,
+    /** One UI floating capsule bottom navigation bar with blurred bottom fade & scroll-hide. */
+    val oneUiNavBar: Boolean = false,
     /** Account key ("type|name") whose contacts are shown; null = all accounts. */
     val accountFilter: String? = null,
     /** Account key new contacts are saved to; null = ask / first writable account. */
@@ -50,6 +52,7 @@ class SettingsRepository(private val context: Context) {
         val sortByLastName = booleanPreferencesKey("sort_last_name")
         val lastNameFirst = booleanPreferencesKey("last_name_first")
         val squareBars = booleanPreferencesKey("square_bars")
+        val oneUiNavBar = booleanPreferencesKey("one_ui_nav_bar")
         val accountFilter = stringPreferencesKey("account_filter")
         val defaultAccount = stringPreferencesKey("default_account")
         val phoneticNames = booleanPreferencesKey("phonetic_names")
@@ -71,6 +74,7 @@ class SettingsRepository(private val context: Context) {
         sortByLastName = this[Keys.sortByLastName] ?: false,
         lastNameFirst = this[Keys.lastNameFirst] ?: false,
         squareBars = this[Keys.squareBars] ?: false,
+        oneUiNavBar = this[Keys.oneUiNavBar] ?: false,
         accountFilter = this[Keys.accountFilter]?.takeIf { it.isNotEmpty() },
         defaultAccount = this[Keys.defaultAccount]?.takeIf { it.isNotEmpty() },
         phoneticNames = this[Keys.phoneticNames] ?: false,
@@ -87,6 +91,7 @@ class SettingsRepository(private val context: Context) {
     suspend fun setSortByLastName(value: Boolean) = context.settingsStore.edit { it[Keys.sortByLastName] = value }
     suspend fun setLastNameFirst(value: Boolean) = context.settingsStore.edit { it[Keys.lastNameFirst] = value }
     suspend fun setSquareBars(value: Boolean) = context.settingsStore.edit { it[Keys.squareBars] = value }
+    suspend fun setOneUiNavBar(value: Boolean) = context.settingsStore.edit { it[Keys.oneUiNavBar] = value }
     suspend fun setPhoneticNames(value: Boolean) = context.settingsStore.edit { it[Keys.phoneticNames] = value }
     suspend fun setShowLabelChips(value: Boolean) = context.settingsStore.edit { it[Keys.showLabelChips] = value }
     suspend fun setAccountFilter(key: String?) = context.settingsStore.edit { it[Keys.accountFilter] = key.orEmpty() }

@@ -476,6 +476,7 @@ class ContactsViewModel(app: Application) : AndroidViewModel(app) {
     fun setAuroraRimGlow(v: Float) = viewModelScope.launch { container.settings.setAuroraRimGlow(v) }
     fun setScallopedBadges(v: Boolean) = viewModelScope.launch { container.settings.setScallopedBadges(v) }
     fun setSquareBars(v: Boolean) = viewModelScope.launch { container.settings.setSquareBars(v) }
+    fun setOneUiNavBar(v: Boolean) = viewModelScope.launch { container.settings.setOneUiNavBar(v) }
     fun setSortByLastName(v: Boolean) = viewModelScope.launch { container.settings.setSortByLastName(v) }
     fun setLastNameFirst(v: Boolean) = viewModelScope.launch { container.settings.setLastNameFirst(v) }
     fun setPhoneticNames(v: Boolean) = viewModelScope.launch { container.settings.setPhoneticNames(v) }

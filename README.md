@@ -100,6 +100,7 @@
 - On the glass designs, the search bar, floating navigation bar, buttons, chips and list rows are real blurred glass over the content scrolling underneath.
 - **Light / Dark / System** theme.
 - **Accent color:** wallpaper (dynamic) or a choice of preset colors, with **color styles** such as Tonal Spot, Vibrant and Expressive.
+- **Navigation bar style:** default or floating **One UI** pill with a feathered bottom blur and scroll-reactive fade out / fade in.
 - **Search & navigation bar shape:** rounded (pill) or squared corners.
 - **Expressive motion:** spring-based animations, shape-morphing buttons and haptic feedback throughout.
 - Themed (monochrome) app icon for Material You home screens, and launcher shortcuts for **Create contact** and **Search contacts**.

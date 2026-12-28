@@ -190,6 +190,32 @@ fun SettingsScreen(vm: ContactsViewModel, onBack: () -> Unit) {
             }
             Spacer(Modifier.height(12.dp))
             Text(
+                "Navigation bar style",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 12.dp, bottom = 8.dp),
+            )
+            ExpressiveConnectedButtonGroup(
+                items = listOf(
+                    ExpressiveButtonGroupItem(false, "Default", Icons.Outlined.CropSquare),
+                    ExpressiveButtonGroupItem(true, "One UI", Icons.Outlined.Circle),
+                ),
+                selectedValue = settings.oneUiNavBar,
+                onSelect = vm::setOneUiNavBar,
+                height = 48.dp,
+            )
+            Text(
+                if (settings.oneUiNavBar) {
+                    "Floating One UI pill with a blurred bottom edge that fades out when scrolling down and back in when scrolling up"
+                } else {
+                    "Uses the active design system's default navigation bar"
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 12.dp, top = 4.dp),
+            )
+            Spacer(Modifier.height(12.dp))
+            Text(
                 "Search & navigation bar shape",
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -205,10 +231,10 @@ fun SettingsScreen(vm: ContactsViewModel, onBack: () -> Unit) {
                 height = 48.dp,
             )
             Text(
-                if (theme.designSystem.usesFloatingBar) {
-                    "Applies to the search bar and the floating navigation bar"
-                } else {
-                    "Applies to the search bar (the navigation bar is the standard Material one on this design)"
+                when {
+                    settings.oneUiNavBar -> "Applies to the search bar (One UI navigation uses a floating pill)"
+                    theme.designSystem.usesFloatingBar -> "Applies to the search bar and the floating navigation bar"
+                    else -> "Applies to the search bar (the navigation bar is the standard Material one on this design)"
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

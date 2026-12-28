@@ -3,6 +3,14 @@
 All notable changes to ContactsMaterial+ are listed here. Versions follow the app's `versionName`;
 alpha builds are published as GitHub pre-releases.
 
+## [0.1.4-alpha] - 2026-12-28
+
+### Added
+- **One UI navigation bar style** (Settings → Appearance → Navigation bar style): optional floating One UI
+  capsule pill with a feathered progressive bottom blur and scroll-reactive fade out / fade in.
+- Smooth outlined-to-filled crossfade and bloom animation for selected navigation tab icons.
+- Unit tests (`OneUiNavTest`) for the One UI scroll-fade state machine.
+
 ## [0.1.3-alpha] - 2026-12-27
 
 ### Added
@@ -72,6 +80,7 @@ removed and a full contacts app built in their place.
 - The trash only covers contacts deleted inside ContactsMaterial+.
 - Editing a contact that is linked across several accounts changes one copy (the Google one when there is one).
 
+[0.1.4-alpha]: https://github.com/rafyvitto/ContactsMaterialPlus/releases/tag/v0.1.4-alpha
 [0.1.3-alpha]: https://github.com/rafyvitto/ContactsMaterialPlus/releases/tag/v0.1.3-alpha
 [0.1.2-alpha]: https://github.com/rafyvitto/ContactsMaterialPlus/releases/tag/v0.1.2-alpha
 [0.1.1-alpha]: https://github.com/rafyvitto/ContactsMaterialPlus/releases/tag/v0.1.1-alpha
