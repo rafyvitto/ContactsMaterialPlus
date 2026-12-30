@@ -35,7 +35,6 @@ import androidx.compose.material.icons.filled.LocalCafe
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SystemUpdate
@@ -67,6 +66,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rafyvitto.contactsmaterialplus.R
 import com.rafyvitto.contactsmaterialplus.ui.components.PageScaffold
 import com.rafyvitto.contactsmaterialplus.ui.theme.ExpressiveButton
@@ -79,11 +79,11 @@ import com.rafyvitto.contactsmaterialplus.ui.theme.M3ExpressivePolygons
 import com.rafyvitto.contactsmaterialplus.ui.theme.glassBorder
 import com.rafyvitto.contactsmaterialplus.ui.theme.glassSheen
 import com.rafyvitto.contactsmaterialplus.update.GitHubRelease
-import com.rafyvitto.contactsmaterialplus.update.GitHubUpdateChecker
+import com.rafyvitto.contactsmaterialplus.update.GitHubUpdateManager
 import com.rafyvitto.contactsmaterialplus.update.GitHubUpdateMath
+import com.rafyvitto.contactsmaterialplus.update.InAppInstallStage
 import com.rafyvitto.contactsmaterialplus.update.UpdateStatus
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.URL
@@ -96,14 +96,19 @@ import java.net.URL
 fun AboutScreen(onBack: () -> Unit, onOpenCredits: () -> Unit) {
     val context = LocalContext.current
     val versionName = remember { installedVersion(context) }
-    val scope = rememberCoroutineScope()
-    var status by remember { mutableStateOf(GitHubUpdateChecker.peekCached(versionName) ?: UpdateStatus.Idle) }
+    val updateUiState by GitHubUpdateManager.state.collectAsStateWithLifecycle()
+    val status = updateUiState.status
+    val installStage = updateUiState.installStage
 
     fun check(force: Boolean) {
-        status = UpdateStatus.Checking
-        scope.launch { status = GitHubUpdateChecker.check(versionName, forceRefresh = force) }
+        if (status is UpdateStatus.Checking) return
+        GitHubUpdateManager.checkNow(
+            context = context,
+            installedVersion = versionName,
+            forceRefresh = force,
+        )
     }
-    // Like MotoFoldCher: check once when About opens (cached for the rest of the session).
+    // Check once when About opens (reusing session cache if already checked).
     LaunchedEffect(versionName) { if (status is UpdateStatus.Idle) check(force = false) }
 
     PageScaffold(title = "About", onBack = onBack) { padding ->
@@ -116,7 +121,15 @@ fun AboutScreen(onBack: () -> Unit, onOpenCredits: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             DeveloperCard(versionName)
-            UpdateCard(versionName, status, onCheck = ::check)
+            UpdateCard(
+                versionName = versionName,
+                status = status,
+                installStage = installStage,
+                onCheck = ::check,
+                onStartUpdate = { release -> GitHubUpdateManager.startUpdate(context, release) },
+                onCancelDownload = { GitHubUpdateManager.cancelDownload() },
+                onRequestInstallPermission = { openUnknownAppsPermission(context) },
+            )
             SupportCard()
             CreditsEntryCard(onClick = onOpenCredits)
         }
@@ -313,7 +326,15 @@ private fun DeveloperAvatar(onClick: () -> Unit) {
 // ---- Updates -----------------------------------------------------------------------------------
 
 @Composable
-private fun UpdateCard(versionName: String, status: UpdateStatus, onCheck: (force: Boolean) -> Unit) {
+private fun UpdateCard(
+    versionName: String,
+    status: UpdateStatus,
+    installStage: InAppInstallStage,
+    onCheck: (force: Boolean) -> Unit,
+    onStartUpdate: (GitHubRelease) -> Unit,
+    onCancelDownload: () -> Unit,
+    onRequestInstallPermission: () -> Unit,
+) {
     val context = LocalContext.current
     val cs = MaterialTheme.colorScheme
     val available = status is UpdateStatus.UpdateAvailable
@@ -356,19 +377,44 @@ private fun UpdateCard(versionName: String, status: UpdateStatus, onCheck: (forc
 
             if (status is UpdateStatus.UpdateAvailable) ReleaseNotes(status.release)
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                when (status) {
-                    is UpdateStatus.UpdateAvailable -> {
-                        ExpressiveButton(onClick = { openUrl(context, GitHubUpdateMath.downloadUrl(status.release)) }, modifier = Modifier.weight(1f)) {
-                            Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text(if (status.release.apkUrl != null) "Download APK" else "Open release", maxLines = 1)
-                        }
-                        ExpressiveButton(onClick = { openUrl(context, status.release.htmlUrl) }, variant = ExpressiveButtonVariant.TONAL) {
-                            Text("Release page", maxLines = 1)
+            when (status) {
+                is UpdateStatus.UpdateAvailable -> {
+                    InAppUpdateActionBlock(
+                        release = status.release,
+                        installStage = installStage,
+                        onStartUpdate = { onStartUpdate(status.release) },
+                        onCancelDownload = onCancelDownload,
+                        onRequestInstallPermission = onRequestInstallPermission,
+                        onOpenUrl = { url -> openUrl(context, url) },
+                    )
+                    val isBusy = installStage is InAppInstallStage.Downloading ||
+                        installStage is InAppInstallStage.Installing
+                    if (!isBusy) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            ExpressiveButton(
+                                onClick = { openUrl(context, status.release.htmlUrl) },
+                                variant = ExpressiveButtonVariant.OUTLINED,
+                                size = ExpressiveButtonSize.S,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text("Release page", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Spacer(Modifier.width(4.dp))
+                                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(14.dp))
+                            }
+                            ExpressiveButton(
+                                onClick = { onCheck(true) },
+                                variant = ExpressiveButtonVariant.TONAL,
+                                size = ExpressiveButtonSize.S,
+                            ) {
+                                Icon(Icons.Filled.Refresh, contentDescription = "Recheck", modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("Recheck", maxLines = 1)
+                            }
                         }
                     }
-                    is UpdateStatus.UpToDate -> {
+                }
+                is UpdateStatus.UpToDate -> {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         ExpressiveButton(onClick = { onCheck(true) }, variant = ExpressiveButtonVariant.TONAL, modifier = Modifier.weight(1f)) {
                             Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
@@ -378,7 +424,9 @@ private fun UpdateCard(versionName: String, status: UpdateStatus, onCheck: (forc
                             Text("Release notes", maxLines = 1)
                         }
                     }
-                    is UpdateStatus.Error -> {
+                }
+                is UpdateStatus.Error -> {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         ExpressiveButton(onClick = { onCheck(true) }, variant = ExpressiveButtonVariant.TONAL, modifier = Modifier.weight(1f)) {
                             Text("Try again", maxLines = 1)
                         }
@@ -386,18 +434,15 @@ private fun UpdateCard(versionName: String, status: UpdateStatus, onCheck: (forc
                             Text("Open Releases", maxLines = 1)
                         }
                     }
-                    UpdateStatus.Checking -> Unit
-                    UpdateStatus.Idle -> ExpressiveButton(onClick = { onCheck(true) }, modifier = Modifier.weight(1f)) {
-                        Text("Check for updates", maxLines = 1)
+                }
+                UpdateStatus.Checking -> Unit
+                UpdateStatus.Idle -> {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        ExpressiveButton(onClick = { onCheck(true) }, modifier = Modifier.weight(1f)) {
+                            Text("Check for updates", maxLines = 1)
+                        }
                     }
                 }
-            }
-            if (status is UpdateStatus.UpdateAvailable && status.release.apkUrl != null) {
-                Text(
-                    "The APK downloads in your browser. Open it to install the update over this version.",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = cs.onSurfaceVariant,
-                )
             }
         }
     }

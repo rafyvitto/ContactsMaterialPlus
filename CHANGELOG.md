@@ -3,6 +3,21 @@
 All notable changes to ContactsMaterial+ are listed here. Versions follow the app's `versionName`;
 alpha builds are published as GitHub pre-releases.
 
+## [0.1.5-alpha] - 2026-12-29
+
+### Added
+- **Proactive in-app GitHub updater (`GitHubUpdateDialog.kt`, `InAppApkInstaller.kt`, `GitHubUpdateManager`)**:
+  - Automatically checks GitHub Releases at most once every 12 hours and shows a Material 3 Expressive update
+    dialog with release notes, **Update now**, **Later** (dismiss for session), **Skip version**, and a browser
+    download fallback.
+  - Streams release APKs into `cacheDir/updates/` with live download progress and cancellation, verifies the
+    APK's package name matches `ContactsMaterial+`, guides users through the one-time Android "Install unknown
+    apps" permission with automatic resume on return, and installs via Android's `PackageInstaller` session API
+    (with `FileProvider` fallback).
+  - Upgraded **Settings → About** to share the same live in-app download and install flow.
+- Added unit tests for 12h auto-check throttling, skipped/dismissed dialog suppression, APK filename sanitization,
+  and download progress math in `GitHubUpdateTest`.
+
 ## [0.1.4-alpha] - 2026-12-28
 
 ### Added
@@ -80,6 +95,7 @@ removed and a full contacts app built in their place.
 - The trash only covers contacts deleted inside ContactsMaterial+.
 - Editing a contact that is linked across several accounts changes one copy (the Google one when there is one).
 
+[0.1.5-alpha]: https://github.com/rafyvitto/ContactsMaterialPlus/releases/tag/v0.1.5-alpha
 [0.1.4-alpha]: https://github.com/rafyvitto/ContactsMaterialPlus/releases/tag/v0.1.4-alpha
 [0.1.3-alpha]: https://github.com/rafyvitto/ContactsMaterialPlus/releases/tag/v0.1.3-alpha
 [0.1.2-alpha]: https://github.com/rafyvitto/ContactsMaterialPlus/releases/tag/v0.1.2-alpha

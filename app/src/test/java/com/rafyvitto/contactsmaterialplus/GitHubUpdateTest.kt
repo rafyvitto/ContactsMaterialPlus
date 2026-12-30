@@ -68,4 +68,78 @@ class GitHubUpdateTest {
         assertEquals("2026-12-22", GitHubUpdateMath.formatDate("2026-12-22T21:20:00Z"))
         assertNull(GitHubUpdateMath.formatSize(0))
     }
+
+    @Test
+    fun autoCheckThrottle_respectsIntervalAndClockSkew() {
+        val interval = GitHubUpdateMath.AUTO_CHECK_INTERVAL_MS
+        assertTrue(GitHubUpdateMath.shouldAutoCheck(lastCheckedAtMs = 0L, nowMs = 1_000L))
+        assertFalse(GitHubUpdateMath.shouldAutoCheck(lastCheckedAtMs = 10_000L, nowMs = 10_000L + interval - 1L))
+        assertTrue(GitHubUpdateMath.shouldAutoCheck(lastCheckedAtMs = 10_000L, nowMs = 10_000L + interval))
+        assertTrue(GitHubUpdateMath.shouldAutoCheck(lastCheckedAtMs = 50_000L, nowMs = 10_000L))
+    }
+
+    @Test
+    fun updateDialogVisibility_respectsSkippedAndSessionDismissedVersions() {
+        assertTrue(
+            GitHubUpdateMath.shouldShowUpdateDialog(
+                availableTag = "v0.1.5-alpha",
+                skippedTag = null,
+                sessionDismissedTag = null,
+            ),
+        )
+        assertFalse(
+            GitHubUpdateMath.shouldShowUpdateDialog(
+                availableTag = "v0.1.5-alpha",
+                skippedTag = "0.1.5-alpha",
+                sessionDismissedTag = null,
+            ),
+        )
+        assertFalse(
+            GitHubUpdateMath.shouldShowUpdateDialog(
+                availableTag = "v0.1.5-alpha",
+                skippedTag = null,
+                sessionDismissedTag = "V0.1.5-alpha",
+            ),
+        )
+        // A newer release overrides a previously skipped older tag
+        assertTrue(
+            GitHubUpdateMath.shouldShowUpdateDialog(
+                availableTag = "v0.1.6-alpha",
+                skippedTag = "v0.1.5-alpha",
+                sessionDismissedTag = "v0.1.5-alpha",
+            ),
+        )
+        assertFalse(
+            GitHubUpdateMath.shouldShowUpdateDialog(
+                availableTag = "   ",
+                skippedTag = null,
+                sessionDismissedTag = null,
+            ),
+        )
+    }
+
+    @Test
+    fun sanitizeApkFileName_andDownloadFraction_handleEdgeCases() {
+        assertEquals(
+            "ContactsMaterialPlus-0.1.5-alpha.apk",
+            GitHubUpdateMath.sanitizeApkFileName("ContactsMaterialPlus-0.1.5-alpha.apk", "v0.1.5-alpha"),
+        )
+        assertEquals(
+            "evil.apk",
+            GitHubUpdateMath.sanitizeApkFileName("../../etc/evil.apk", "v0.1.5-alpha"),
+        )
+        assertEquals(
+            "ContactsMaterialPlus-v0.1.5-alpha.apk",
+            GitHubUpdateMath.sanitizeApkFileName(null, "v0.1.5-alpha"),
+        )
+        assertEquals(
+            "custom_build.apk",
+            GitHubUpdateMath.sanitizeApkFileName("custom build", "v0.1.5-alpha"),
+        )
+
+        assertNull(GitHubUpdateMath.downloadFraction(downloadedBytes = 1024L, totalBytes = -1L))
+        assertNull(GitHubUpdateMath.downloadFraction(downloadedBytes = 1024L, totalBytes = 0L))
+        assertEquals(0.5f, GitHubUpdateMath.downloadFraction(500L, 1000L)!!, 0.001f)
+        assertEquals(1.0f, GitHubUpdateMath.downloadFraction(2000L, 1000L)!!, 0.001f)
+    }
 }

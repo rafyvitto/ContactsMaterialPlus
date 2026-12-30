@@ -60,6 +60,7 @@ import com.rafyvitto.contactsmaterialplus.ui.manage.TrashScreen
 import com.rafyvitto.contactsmaterialplus.ui.search.SearchScreen
 import com.rafyvitto.contactsmaterialplus.ui.settings.AboutScreen
 import com.rafyvitto.contactsmaterialplus.ui.settings.CreditsScreen
+import com.rafyvitto.contactsmaterialplus.ui.settings.GitHubUpdateDialogHost
 import com.rafyvitto.contactsmaterialplus.ui.settings.SettingsScreen
 import com.rafyvitto.contactsmaterialplus.ui.theme.AuroraBackdrop
 import com.rafyvitto.contactsmaterialplus.ui.theme.HueBlurBackground
@@ -136,6 +137,8 @@ fun ContactsApp(vm: ContactsViewModel) {
                 .navigationBarsPadding()
                 .padding(bottom = 88.dp),
         )
+        // Proactive 12h GitHub update check & in-app installer dialog (Home & Settings).
+        GitHubUpdateDialogHost(enabled = contactsGranted)
     }
 }
 

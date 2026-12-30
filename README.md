@@ -113,7 +113,7 @@
 - Appearance (theme, design system, bar shape, accent color, color style).
 - Display options: **sort by last name**, **show last name first**, **show or hide the label chips** in the Contacts tab, **phonetic names** in the editor.
 - Accounts: **contacts to display** and the **default account for new contacts**.
-- **About:** developer & GitHub card, a **Support me on Ko-fi** button, a separate **Credits** page, and a built-in **update checker**. It looks for newer releases (including alpha pre-releases) on GitHub when you open About, shows the release notes, and downloads the new APK in your browser.
+- **About:** developer & GitHub card, a **Support me on Ko-fi** button, a separate **Credits** page, and a built-in **in-app GitHub updater**. It checks GitHub Releases proactively (at most once every 12 hours) and from About, shows release notes, streams the APK in-app with live progress, verifies the package name, and hands it straight to Android's installer (with a manual browser fallback).
 
 ### Not included (yet)
 - **Phone features** such as the dialer, call history and voicemail. Those live in [PhoneMaterial+](https://github.com/rafyvitto/PhoneMaterialPlus); ContactsMaterial+ hands calls to whichever phone app you use.
