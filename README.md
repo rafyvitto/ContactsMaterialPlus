@@ -110,10 +110,11 @@
 - The layout follows the hinge, so nothing sits in the crease. Folded phones keep the normal layout.
 
 ### Settings
-- Appearance (theme, design system, bar shape, accent color, color style).
+- Modernized Foldate-inspired grouped Settings with an active design-system Hero Banner, wrap choice pills, raised segmented tracks, tinted 32dp icon tiles, and right-aligned live values.
+- Appearance (theme, design system, Aurora rim glow & scalloped badges, One UI / Default nav bar, bar shape, accent color, color style).
 - Display options: **sort by last name**, **show last name first**, **show or hide the label chips** in the Contacts tab, **phonetic names** in the editor.
 - Accounts: **contacts to display** and the **default account for new contacts**.
-- **About:** developer & GitHub card, a **Support me on Ko-fi** button, a separate **Credits** page, and a built-in **in-app GitHub updater**. It checks GitHub Releases proactively (at most once every 12 hours) and from About, shows release notes, streams the APK in-app with live progress, verifies the package name, and hands it straight to Android's installer (with a manual browser fallback).
+- **System:** replayable **Welcome tour** (4-step onboarding with an interactive studio mini-device feature showcase) and **About** (developer & GitHub card, **Support me on Ko-fi**, **Credits**, and built-in **in-app GitHub updater**).
 
 ### Not included (yet)
 - **Phone features** such as the dialer, call history and voicemail. Those live in [PhoneMaterial+](https://github.com/rafyvitto/PhoneMaterialPlus); ContactsMaterial+ hands calls to whichever phone app you use.

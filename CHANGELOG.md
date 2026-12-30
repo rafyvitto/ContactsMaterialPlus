@@ -3,6 +3,23 @@
 All notable changes to ContactsMaterial+ are listed here. Versions follow the app's `versionName`;
 alpha builds are published as GitHub pre-releases.
 
+## [0.1.6-alpha] - 2026-12-30
+
+### Added
+- **Studio Welcome Onboarding & Feature Showcase (`WelcomeOnboardingScreen.kt`, `WelcomeFeatureShowcase.kt`)**:
+  - 4-step Foldate-inspired onboarding flow (Feature Tour, Visual Style, Navigation & List, Contacts Access) with
+    a 4-segment pill progress track, centered `720.dp` readable column, and replay access from **Settings → System → Welcome tour**.
+  - Interactive obsidian studio showcase card with 5 animated mini-device stages (**Themes**, **One UI Nav**,
+    **Contacts**, **Highlights**, and **Foldables** hinge-angle two-pane preview), quick-jump pill tabs, play/pause
+    toggle, and reduced-motion support.
+
+### Improved
+- **Modernized Foldate-Inspired Settings (`SettingsFoldateKit.kt`, `SettingsScreen.kt`)**:
+  - Redesigned Settings with a luminous active-style **Hero Banner**, uppercase section kickers, `24.dp` grouped
+    section cards (**Appearance**, **Display options**, **Accounts**, **System**), centered `32.dp` tinted
+    `SettingsIconTile`s (scalloped Cookie medallions in Aurora), `1.dp` inset dividers, right-aligned live values,
+    wrap choice pills, and raised segmented pill tracks adapting dynamically to all 4 design systems.
+
 ## [0.1.5-alpha] - 2026-12-29
 
 ### Added
@@ -95,6 +112,7 @@ removed and a full contacts app built in their place.
 - The trash only covers contacts deleted inside ContactsMaterial+.
 - Editing a contact that is linked across several accounts changes one copy (the Google one when there is one).
 
+[0.1.6-alpha]: https://github.com/rafyvitto/ContactsMaterialPlus/releases/tag/v0.1.6-alpha
 [0.1.5-alpha]: https://github.com/rafyvitto/ContactsMaterialPlus/releases/tag/v0.1.5-alpha
 [0.1.4-alpha]: https://github.com/rafyvitto/ContactsMaterialPlus/releases/tag/v0.1.4-alpha
 [0.1.3-alpha]: https://github.com/rafyvitto/ContactsMaterialPlus/releases/tag/v0.1.3-alpha

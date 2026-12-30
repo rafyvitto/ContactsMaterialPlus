@@ -10,27 +10,23 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Label
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.RecordVoiceOver
@@ -38,8 +34,6 @@ import androidx.compose.material.icons.filled.SortByAlpha
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material.icons.filled.WaterDrop
-import androidx.compose.material.icons.outlined.Circle
-import androidx.compose.material.icons.outlined.CropSquare
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,37 +45,31 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.rafyvitto.contactsmaterialplus.R
 import com.rafyvitto.contactsmaterialplus.data.AccountInfo
 import com.rafyvitto.contactsmaterialplus.ui.ContactsViewModel
 import com.rafyvitto.contactsmaterialplus.ui.Route
 import com.rafyvitto.contactsmaterialplus.ui.components.AccountPickerDialog
 import com.rafyvitto.contactsmaterialplus.ui.components.PageScaffold
-import com.rafyvitto.contactsmaterialplus.ui.components.SectionHeader
 import com.rafyvitto.contactsmaterialplus.ui.theme.AccentColorOption
 import com.rafyvitto.contactsmaterialplus.ui.theme.AuroraGlowSlider
+import com.rafyvitto.contactsmaterialplus.ui.theme.AuroraPalette
 import com.rafyvitto.contactsmaterialplus.ui.theme.ColorStyleOption
 import com.rafyvitto.contactsmaterialplus.ui.theme.DarkThemeOption
 import com.rafyvitto.contactsmaterialplus.ui.theme.DesignSystem
-import com.rafyvitto.contactsmaterialplus.ui.theme.ExpressiveButtonGroupItem
-import com.rafyvitto.contactsmaterialplus.ui.theme.ExpressiveConnectedButtonGroup
-import com.rafyvitto.contactsmaterialplus.ui.theme.ExpressiveSegmentedColumn
-import com.rafyvitto.contactsmaterialplus.ui.theme.ExpressiveSegmentedRow
 import com.rafyvitto.contactsmaterialplus.ui.theme.ExpressiveSwitch
-import com.rafyvitto.contactsmaterialplus.ui.theme.LocalGlass
 import com.rafyvitto.contactsmaterialplus.ui.theme.M3ExpressiveMotion
 import com.rafyvitto.contactsmaterialplus.ui.theme.M3ExpressivePolygons
-import com.rafyvitto.contactsmaterialplus.ui.theme.generateStyledColorScheme
 import kotlin.math.roundToInt
 
 @Composable
@@ -90,227 +78,382 @@ fun SettingsScreen(vm: ContactsViewModel, onBack: () -> Unit) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     val accounts by vm.accounts.collectAsStateWithLifecycle()
     val theme = settings.theme
-    val appName = androidx.compose.ui.res.stringResource(com.rafyvitto.contactsmaterialplus.R.string.app_name)
+    val cs = MaterialTheme.colorScheme
+    val appName = stringResource(R.string.app_name)
+    val versionName = remember(context) {
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
+            .getOrNull()
+            .orEmpty()
+            .ifBlank { "1.0" }
+    }
     var pickDisplay by remember { mutableStateOf(false) }
     var pickDefault by remember { mutableStateOf(false) }
 
     PageScaffold(title = "Settings", onBack = onBack) { padding ->
-        Column(
+        Box(
             modifier = Modifier
+                .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(padding)
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 32.dp),
+                .padding(padding),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            // ---- Appearance ------------------------------------------------------------------
-            SectionHeader("Appearance")
-            ExpressiveConnectedButtonGroup(
-                items = listOf(
-                    ExpressiveButtonGroupItem(DarkThemeOption.SYSTEM, "System", Icons.Filled.BrightnessAuto),
-                    ExpressiveButtonGroupItem(DarkThemeOption.LIGHT, "Light", Icons.Filled.LightMode),
-                    ExpressiveButtonGroupItem(DarkThemeOption.DARK, "Dark", Icons.Filled.DarkMode),
-                ),
-                selectedValue = theme.darkTheme,
-                onSelect = vm::setDarkTheme,
-                height = 48.dp,
-            )
-            Spacer(Modifier.height(12.dp))
-            Text(
-                "Design system",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 12.dp, bottom = 8.dp),
-            )
-            ExpressiveSegmentedColumn {
-                DesignSystem.entries.forEachIndexed { i, system ->
-                    ExpressiveSegmentedRow(
-                        index = i,
-                        count = DesignSystem.entries.size,
-                        selected = theme.designSystem == system,
-                        onClick = { vm.setDesignSystem(system) },
-                    ) {
-                        SettingIcon(
-                            when (system) {
-                                DesignSystem.EXPRESSIVE -> Icons.Filled.Palette
-                                DesignSystem.AURORA -> Icons.Filled.AutoAwesome
-                                DesignSystem.FROSTED -> Icons.Filled.AcUnit
-                                DesignSystem.LIQUID -> Icons.Filled.WaterDrop
-                            },
-                            highlighted = theme.designSystem == system,
-                        )
-                        SettingText(system.label, system.description, Modifier.weight(1f))
-                        if (theme.designSystem == system) Icon(Icons.Filled.Check, contentDescription = "Selected")
-                    }
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 720.dp)
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .padding(top = 6.dp, bottom = 36.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp),
+            ) {
+                // ---- Active Design System Hero Banner -------------------------------------------
+                val heroBrush = remember(theme.designSystem, cs.primary, cs.tertiary) {
+                    designSystemHeroBrush(theme.designSystem, cs.primary, cs.tertiary)
                 }
-            }
-            AnimatedVisibility(visible = theme.designSystem == DesignSystem.AURORA) {
-                Column {
-                    Spacer(Modifier.height(12.dp))
-                    ExpressiveSegmentedColumn {
-                        ExpressiveSegmentedRow(index = 0, count = 2) {
-                            Column(Modifier.fillMaxWidth()) {
+                SettingsHeroBanner(
+                    title = theme.designSystem.label,
+                    subtitle = theme.designSystem.description,
+                    icon = designSystemIcon(theme.designSystem),
+                    brush = heroBrush,
+                    badgeText = theme.darkTheme.label,
+                    iconShape = if (theme.designSystem == DesignSystem.AURORA && theme.scallopedBadges) {
+                        M3ExpressivePolygons.Cookie9Sided
+                    } else {
+                        RoundedCornerShape(15.dp)
+                    },
+                )
+
+                // ---- Appearance -----------------------------------------------------------------
+                SettingsSectionGroup(title = "Appearance") {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = "Design system",
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.Medium,
+                            )
+                            Text(
+                                text = theme.designSystem.shortLabel(),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = cs.primary,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                        SettingsChoicePills(
+                            options = DesignSystem.entries,
+                            selected = theme.designSystem,
+                            label = { it.label },
+                            onPick = vm::setDesignSystem,
+                        )
+                    }
+
+                    SettingsRowDivider(inset = 16.dp)
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Text(
+                            text = "Color mode",
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Medium,
+                        )
+                        SettingsSegmentedTrack(
+                            options = listOf(DarkThemeOption.SYSTEM, DarkThemeOption.DARK, DarkThemeOption.LIGHT),
+                            selected = theme.darkTheme,
+                            label = {
+                                when (it) {
+                                    DarkThemeOption.SYSTEM -> "System"
+                                    DarkThemeOption.DARK -> "Dark"
+                                    DarkThemeOption.LIGHT -> "Light"
+                                }
+                            },
+                            onPick = vm::setDarkTheme,
+                        )
+                    }
+
+                    AnimatedVisibility(visible = theme.designSystem == DesignSystem.AURORA) {
+                        Column(Modifier.fillMaxWidth()) {
+                            SettingsRowDivider(inset = 16.dp)
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    Text("Aurora rim glow", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                     Text(
-                                        "${(theme.auroraRimGlow * 100f).roundToInt()}%",
+                                        text = "Aurora rim glow",
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        fontWeight = FontWeight.Medium,
+                                    )
+                                    Text(
+                                        text = "${(theme.auroraRimGlow * 100f).roundToInt()}%",
                                         style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.tertiary,
+                                        color = cs.tertiary,
                                         fontWeight = FontWeight.Bold,
                                     )
                                 }
-                                Spacer(Modifier.height(6.dp))
                                 AuroraGlowSlider(
                                     value = theme.auroraRimGlow,
                                     onValueChange = vm::setAuroraRimGlow,
                                 )
                             }
-                        }
-                        ExpressiveSegmentedRow(
-                            index = 1,
-                            count = 2,
-                            onClick = { vm.setScallopedBadges(!theme.scallopedBadges) },
-                            contentPadding = PaddingValues(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
-                        ) {
-                            Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                                Text("Scalloped M3E badges", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                                Text(
-                                    "Use scalloped Cookie seats in Settings & lists",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            SettingsRowDivider(inset = 16.dp)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { vm.setScallopedBadges(!theme.scallopedBadges) }
+                                    .padding(start = 16.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                                    Text(
+                                        text = "Scalloped M3E badges",
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        fontWeight = FontWeight.Medium,
+                                    )
+                                    Text(
+                                        text = "Use scalloped Cookie seats in Settings & lists",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = cs.onSurfaceVariant,
+                                    )
+                                }
+                                ExpressiveSwitch(
+                                    checked = theme.scallopedBadges,
+                                    onCheckedChange = vm::setScallopedBadges,
                                 )
                             }
-                            ExpressiveSwitch(checked = theme.scallopedBadges, onCheckedChange = vm::setScallopedBadges)
+                        }
+                    }
+
+                    SettingsRowDivider(inset = 16.dp)
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = "Navigation bar style",
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Medium,
+                        )
+                        SettingsSegmentedTrack(
+                            options = listOf(false, true),
+                            selected = settings.oneUiNavBar,
+                            label = { if (it) "One UI" else "Default" },
+                            onPick = vm::setOneUiNavBar,
+                        )
+                        Text(
+                            text = if (settings.oneUiNavBar) {
+                                "Floating One UI pill with a feathered bottom blur that fades on scroll"
+                            } else {
+                                "Uses the active design system's default navigation bar"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = cs.onSurfaceVariant,
+                        )
+                    }
+
+                    SettingsRowDivider(inset = 16.dp)
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = "Search & bar shape",
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Medium,
+                        )
+                        SettingsSegmentedTrack(
+                            options = listOf(false, true),
+                            selected = settings.squareBars,
+                            label = { if (it) "Squared" else "Rounded" },
+                            onPick = vm::setSquareBars,
+                        )
+                        Text(
+                            text = when {
+                                settings.oneUiNavBar -> "Applies to the search bar (One UI navigation uses a floating pill)"
+                                theme.designSystem.usesFloatingBar -> "Applies to the search bar and the floating navigation bar"
+                                else -> "Applies to the search bar"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = cs.onSurfaceVariant,
+                        )
+                    }
+
+                    AnimatedVisibility(visible = theme.designSystem != DesignSystem.AURORA) {
+                        Column(Modifier.fillMaxWidth()) {
+                            SettingsRowDivider(inset = 16.dp)
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = "Accent color",
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        fontWeight = FontWeight.Medium,
+                                    )
+                                    Text(
+                                        text = theme.accent.label,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = cs.primary,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                }
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .horizontalScroll(rememberScrollState())
+                                        .padding(vertical = 2.dp),
+                                ) {
+                                    AccentColorOption.entries.forEach { option ->
+                                        AccentSwatch(option, selected = theme.accent == option) { vm.setAccent(option) }
+                                    }
+                                }
+                            }
+                            SettingsRowDivider(inset = 16.dp)
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = "Color style",
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        fontWeight = FontWeight.Medium,
+                                    )
+                                    Text(
+                                        text = theme.colorStyle.label,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = cs.primary,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                }
+                                SettingsChoicePills(
+                                    options = ColorStyleOption.entries,
+                                    selected = theme.colorStyle,
+                                    label = { it.label },
+                                    onPick = vm::setColorStyle,
+                                )
+                            }
                         }
                     }
                 }
-            }
-            Spacer(Modifier.height(12.dp))
-            Text(
-                "Navigation bar style",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 12.dp, bottom = 8.dp),
-            )
-            ExpressiveConnectedButtonGroup(
-                items = listOf(
-                    ExpressiveButtonGroupItem(false, "Default", Icons.Outlined.CropSquare),
-                    ExpressiveButtonGroupItem(true, "One UI", Icons.Outlined.Circle),
-                ),
-                selectedValue = settings.oneUiNavBar,
-                onSelect = vm::setOneUiNavBar,
-                height = 48.dp,
-            )
-            Text(
-                if (settings.oneUiNavBar) {
-                    "Floating One UI pill with a blurred bottom edge that fades out when scrolling down and back in when scrolling up"
-                } else {
-                    "Uses the active design system's default navigation bar"
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 12.dp, top = 4.dp),
-            )
-            Spacer(Modifier.height(12.dp))
-            Text(
-                "Search & navigation bar shape",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 12.dp, bottom = 8.dp),
-            )
-            ExpressiveConnectedButtonGroup(
-                items = listOf(
-                    ExpressiveButtonGroupItem(false, "Rounded", Icons.Outlined.Circle),
-                    ExpressiveButtonGroupItem(true, "Squared", Icons.Outlined.CropSquare),
-                ),
-                selectedValue = settings.squareBars,
-                onSelect = vm::setSquareBars,
-                height = 48.dp,
-            )
-            Text(
-                when {
-                    settings.oneUiNavBar -> "Applies to the search bar (One UI navigation uses a floating pill)"
-                    theme.designSystem.usesFloatingBar -> "Applies to the search bar and the floating navigation bar"
-                    else -> "Applies to the search bar (the navigation bar is the standard Material one on this design)"
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 12.dp, top = 4.dp),
-            )
-            Spacer(Modifier.height(12.dp))
-            Text(
-                "Accent color",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 12.dp, bottom = 8.dp),
-            )
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 4.dp, vertical = 4.dp),
-            ) {
-                AccentColorOption.entries.forEach { option ->
-                    AccentSwatch(option, selected = theme.accent == option) { vm.setAccent(option) }
+
+                // ---- Display options ------------------------------------------------------------
+                SettingsSectionGroup(title = "Display options") {
+                    SettingsToggleRow(
+                        title = "Sort by last name",
+                        subtitle = "Order contacts by surname",
+                        icon = Icons.Filled.SortByAlpha,
+                        iconTint = cs.primary,
+                        checked = settings.sortByLastName,
+                        onCheckedChange = vm::setSortByLastName,
+                    )
+                    SettingsRowDivider()
+                    SettingsToggleRow(
+                        title = "Last name first",
+                        subtitle = "Show names as \"Last, First\"",
+                        icon = Icons.Filled.TextFields,
+                        iconTint = cs.secondary,
+                        checked = settings.lastNameFirst,
+                        onCheckedChange = vm::setLastNameFirst,
+                    )
+                    SettingsRowDivider()
+                    SettingsToggleRow(
+                        title = "Show labels",
+                        subtitle = "Label filter chips above the Contacts list",
+                        icon = Icons.AutoMirrored.Filled.Label,
+                        iconTint = cs.tertiary,
+                        checked = settings.showLabelChips,
+                        onCheckedChange = vm::setShowLabelChips,
+                    )
+                    SettingsRowDivider()
+                    SettingsToggleRow(
+                        title = "Phonetic name",
+                        subtitle = "Show phonetic name fields in the editor",
+                        icon = Icons.Filled.RecordVoiceOver,
+                        iconTint = cs.primary,
+                        checked = settings.phoneticNames,
+                        onCheckedChange = vm::setPhoneticNames,
+                    )
+                }
+
+                // ---- Accounts -------------------------------------------------------------------
+                SettingsSectionGroup(title = "Accounts") {
+                    val displayAccount = AccountInfo.fromKey(settings.accountFilter)?.displayName ?: "All accounts"
+                    val defaultAccountName = vm.defaultAccount().displayName
+                    SettingsMenuRow(
+                        title = "Contacts to display",
+                        icon = Icons.Filled.AccountCircle,
+                        value = displayAccount,
+                        iconTint = cs.primary,
+                        onClick = { pickDisplay = true },
+                    )
+                    SettingsRowDivider()
+                    SettingsMenuRow(
+                        title = "Default save account",
+                        icon = Icons.Filled.PersonAdd,
+                        value = defaultAccountName,
+                        iconTint = cs.tertiary,
+                        onClick = { pickDefault = true },
+                    )
+                }
+
+                // ---- System ---------------------------------------------------------------------
+                SettingsSectionGroup(title = "System") {
+                    SettingsMenuRow(
+                        title = "Welcome tour",
+                        subtitle = "Replay the studio feature showcase & setup",
+                        icon = Icons.Filled.AutoAwesome,
+                        iconTint = cs.tertiary,
+                        onClick = { vm.navigate(Route.Welcome) },
+                    )
+                    SettingsRowDivider()
+                    SettingsMenuRow(
+                        title = "About $appName",
+                        subtitle = "Updates, Ko-fi support & credits",
+                        icon = Icons.Filled.Info,
+                        value = "v$versionName",
+                        iconTint = cs.primary,
+                        onClick = { vm.navigate(Route.About) },
+                    )
                 }
             }
-            Text(
-                theme.accent.label,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 12.dp, top = 4.dp),
-            )
-            Spacer(Modifier.height(12.dp))
-            ExpressiveSegmentedColumn {
-                ColorStyleOption.entries.forEachIndexed { i, style ->
-                    ExpressiveSegmentedRow(
-                        index = i,
-                        count = ColorStyleOption.entries.size,
-                        selected = theme.colorStyle == style,
-                        onClick = { vm.setColorStyle(style) },
-                    ) {
-                        StylePreview(style)
-                        SettingText(style.label, style.description, Modifier.weight(1f))
-                        if (theme.colorStyle == style) Icon(Icons.Filled.Check, contentDescription = "Selected")
-                    }
-                }
-            }
-
-            // ---- Display options -------------------------------------------------------------
-            SectionHeader("Display options")
-            ExpressiveSegmentedColumn {
-                ToggleRow(0, 4, Icons.Filled.SortByAlpha, "Sort by last name", "Contacts are ordered by surname", settings.sortByLastName, vm::setSortByLastName)
-                ToggleRow(1, 4, Icons.Filled.TextFields, "Last name first", "Show names as \"Last, First\"", settings.lastNameFirst, vm::setLastNameFirst)
-                ToggleRow(2, 4, Icons.AutoMirrored.Filled.Label, "Show labels", "Label filter chips above the Contacts list", settings.showLabelChips, vm::setShowLabelChips)
-                ToggleRow(3, 4, Icons.Filled.RecordVoiceOver, "Phonetic name", "Show phonetic name fields in the editor", settings.phoneticNames, vm::setPhoneticNames)
-            }
-
-            // ---- Accounts ----------------------------------------------------------------------
-            SectionHeader("Accounts")
-            ExpressiveSegmentedColumn {
-                NavRow(
-                    0, 2, Icons.Filled.AccountCircle, "Contacts to display",
-                    AccountInfo.fromKey(settings.accountFilter)?.let { "${it.displayName} (${it.typeLabel})" } ?: "All accounts",
-                ) { pickDisplay = true }
-                NavRow(
-                    1, 2, Icons.Filled.PersonAdd, "Default account for new contacts",
-                    vm.defaultAccount().let { "${it.displayName} (${it.typeLabel})" },
-                ) { pickDefault = true }
-            }
-
-            // ---- About -------------------------------------------------------------------------
-            SectionHeader("About")
-            NavRow(
-                0,
-                1,
-                Icons.Filled.Info,
-                "About $appName",
-                "Version ${runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "1.0"} · App updates, support & credits",
-            ) { vm.navigate(Route.About) }
         }
     }
 
@@ -334,78 +477,49 @@ fun SettingsScreen(vm: ContactsViewModel, onBack: () -> Unit) {
         )
     }
 }
-@Composable
-private fun SettingIcon(icon: ImageVector, highlighted: Boolean = false) {
-    val glass = LocalGlass.current
-    val shape = if (glass.isAurora && !glass.scallopedBadges) CircleShape else M3ExpressivePolygons.Cookie9Sided
-    val container = when {
-        glass.isAurora && highlighted -> MaterialTheme.colorScheme.surfaceContainerHighest
-        glass.isAurora -> MaterialTheme.colorScheme.primaryContainer
-        highlighted -> MaterialTheme.colorScheme.primary
-        else -> MaterialTheme.colorScheme.primaryContainer
-    }
-    val tint = when {
-        glass.isAurora && highlighted -> MaterialTheme.colorScheme.tertiary
-        glass.isAurora -> MaterialTheme.colorScheme.primary
-        highlighted -> MaterialTheme.colorScheme.onPrimary
-        else -> MaterialTheme.colorScheme.onPrimaryContainer
-    }
-    Box(
-        modifier = Modifier
-            .size(40.dp)
-            .clip(shape)
-            .background(container),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            icon,
-            contentDescription = null,
-            tint = tint,
-            modifier = Modifier.size(20.dp),
-        )
-    }
+
+private fun DesignSystem.shortLabel(): String = when (this) {
+    DesignSystem.EXPRESSIVE -> "Expressive"
+    DesignSystem.AURORA -> "Aurora"
+    DesignSystem.FROSTED -> "Frosted"
+    DesignSystem.LIQUID -> "Liquid"
 }
 
-@Composable
-private fun SettingText(title: String, summary: String?, modifier: Modifier = Modifier) {
-    Column(modifier.padding(horizontal = 14.dp)) {
-        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        if (!summary.isNullOrBlank()) {
-            Text(
-                summary,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
+internal fun designSystemIcon(system: DesignSystem) = when (system) {
+    DesignSystem.EXPRESSIVE -> Icons.Filled.Palette
+    DesignSystem.AURORA -> Icons.Filled.AutoAwesome
+    DesignSystem.FROSTED -> Icons.Filled.AcUnit
+    DesignSystem.LIQUID -> Icons.Filled.WaterDrop
 }
 
-@Composable
-private fun ToggleRow(
-    index: Int,
-    count: Int,
-    icon: ImageVector,
-    title: String,
-    summary: String,
-    checked: Boolean,
-    onChange: (Boolean) -> Unit,
-) {
-    ExpressiveSegmentedRow(index = index, count = count, onClick = { onChange(!checked) }, contentPadding = PaddingValues(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp)) {
-        SettingIcon(icon)
-        SettingText(title, summary, Modifier.weight(1f))
-        ExpressiveSwitch(checked = checked, onCheckedChange = onChange)
-    }
-}
-
-@Composable
-private fun NavRow(index: Int, count: Int, icon: ImageVector, title: String, summary: String?, onClick: () -> Unit) {
-    ExpressiveSegmentedRow(index = index, count = count, onClick = onClick) {
-        SettingIcon(icon)
-        SettingText(title, summary, Modifier.weight(1f))
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
+internal fun designSystemHeroBrush(system: DesignSystem, primary: Color, tertiary: Color): Brush = when (system) {
+    DesignSystem.AURORA -> Brush.linearGradient(
+        colors = listOf(
+            Color(0xFF4B2882),
+            Color(0xFF3A357A),
+            Color(0xFF1A5A88),
+        ),
+    )
+    DesignSystem.FROSTED -> Brush.linearGradient(
+        colors = listOf(
+            Color(0xFF284B7A),
+            Color(0xFF356B8A),
+            Color(0xFF2A7A76),
+        ),
+    )
+    DesignSystem.LIQUID -> Brush.linearGradient(
+        colors = listOf(
+            Color(0xFF1B3664),
+            Color(0xFF2B4E8A),
+            Color(0xFF156E8A),
+        ),
+    )
+    DesignSystem.EXPRESSIVE -> Brush.linearGradient(
+        colors = listOf(
+            primary.copy(alpha = 0.92f),
+            tertiary.copy(alpha = 0.88f),
+        ),
+    )
 }
 
 /** Accent swatch: circle at rest, morphs into a 9-sided cookie when selected. */
@@ -415,7 +529,7 @@ private fun AccentSwatch(option: AccentColorOption, selected: Boolean, onClick: 
     val shape = if (selected) M3ExpressivePolygons.Cookie9Sided else CircleShape
     Box(
         modifier = Modifier
-            .size(52.dp)
+            .size(48.dp)
             .border(BorderStroke(ring, MaterialTheme.colorScheme.primary), CircleShape)
             .padding(5.dp)
             .clip(shape)
@@ -430,36 +544,12 @@ private fun AccentSwatch(option: AccentColorOption, selected: Boolean, onClick: 
         contentAlignment = Alignment.Center,
     ) {
         when {
-            selected -> Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+            selected -> Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
             option == AccentColorOption.WALLPAPER -> Icon(
                 Icons.Filled.Wallpaper,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(18.dp),
-            )
-        }
-    }
-}
-
-/** Three-dot primary / secondary / tertiary preview of a palette style. */
-@Composable
-private fun StylePreview(style: ColorStyleOption) {
-    val seed = MaterialTheme.colorScheme.primary
-    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val scheme = remember(seed, style, dark) { generateStyledColorScheme(seed, style, dark) }
-    Row(
-        horizontalArrangement = Arrangement.spacedBy((-6).dp),
-        modifier = Modifier
-            .clip(CircleShape)
-            .background(scheme.surfaceContainerHighest)
-            .padding(6.dp),
-    ) {
-        listOf(scheme.primary, scheme.secondary, scheme.tertiary).forEach {
-            Box(
-                Modifier
-                    .size(14.dp)
-                    .clip(CircleShape)
-                    .background(it),
+                modifier = Modifier.size(17.dp),
             )
         }
     }

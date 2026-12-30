@@ -58,10 +58,12 @@ import com.rafyvitto.contactsmaterialplus.ui.labels.LabelsScreen
 import com.rafyvitto.contactsmaterialplus.ui.manage.DuplicatesScreen
 import com.rafyvitto.contactsmaterialplus.ui.manage.TrashScreen
 import com.rafyvitto.contactsmaterialplus.ui.search.SearchScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rafyvitto.contactsmaterialplus.ui.settings.AboutScreen
 import com.rafyvitto.contactsmaterialplus.ui.settings.CreditsScreen
 import com.rafyvitto.contactsmaterialplus.ui.settings.GitHubUpdateDialogHost
 import com.rafyvitto.contactsmaterialplus.ui.settings.SettingsScreen
+import com.rafyvitto.contactsmaterialplus.ui.settings.WelcomeOnboardingScreen
 import com.rafyvitto.contactsmaterialplus.ui.theme.AuroraBackdrop
 import com.rafyvitto.contactsmaterialplus.ui.theme.HueBlurBackground
 import com.rafyvitto.contactsmaterialplus.ui.theme.LocalGlass
@@ -91,7 +93,14 @@ fun ContactsApp(vm: ContactsViewModel) {
         val missing = RUNTIME_PERMISSIONS.filterNot { context.hasPermission(it) }
         if (missing.isNotEmpty()) permissionLauncher.launch(missing.toTypedArray())
     }
-    LaunchedEffect(Unit) { requestPermissions() }
+    val settings by vm.settings.collectAsStateWithLifecycle()
+    val settingsLoaded by vm.settingsLoaded.collectAsStateWithLifecycle()
+    val showFirstRunWelcome = settingsLoaded && !settings.hasCompletedOnboarding
+    val onWelcomeScreen = showFirstRunWelcome || vm.backStack.lastOrNull() == Route.Welcome
+
+    LaunchedEffect(showFirstRunWelcome, settingsLoaded) {
+        if (settingsLoaded && !showFirstRunWelcome) requestPermissions()
+    }
     LifecycleResumeEffect(Unit) {
         val granted = context.hasPermission(Manifest.permission.READ_CONTACTS)
         if (granted != contactsGranted) {
@@ -101,7 +110,7 @@ fun ContactsApp(vm: ContactsViewModel) {
         onPauseOrDispose { }
     }
 
-    BackHandler(enabled = vm.backStack.size > 1 || vm.selection.isNotEmpty()) { vm.back() }
+    BackHandler(enabled = !showFirstRunWelcome && (vm.backStack.size > 1 || vm.selection.isNotEmpty())) { vm.back() }
 
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(Unit) { vm.messages.collect { snackbar.showSnackbar(it) } }
@@ -128,7 +137,16 @@ fun ContactsApp(vm: ContactsViewModel) {
             )
         }
         CompositionLocalProvider(LocalGlass provides glass.copy(hazeState = if (glass.active) appHaze else null)) {
-            AppContent(vm, contactsGranted, requestPermissions, hasBackdrop)
+            if (showFirstRunWelcome) {
+                WelcomeOnboardingScreen(
+                    vm = vm,
+                    contactsGranted = contactsGranted,
+                    onRequestPermissions = requestPermissions,
+                    onComplete = { vm.setHasCompletedOnboarding(true) },
+                )
+            } else {
+                AppContent(vm, contactsGranted, requestPermissions, hasBackdrop)
+            }
         }
         SnackbarHost(
             snackbar,
@@ -137,8 +155,8 @@ fun ContactsApp(vm: ContactsViewModel) {
                 .navigationBarsPadding()
                 .padding(bottom = 88.dp),
         )
-        // Proactive 12h GitHub update check & in-app installer dialog (Home & Settings).
-        GitHubUpdateDialogHost(enabled = contactsGranted)
+        // Proactive 12h GitHub update check & in-app installer dialog (after onboarding completes).
+        GitHubUpdateDialogHost(enabled = contactsGranted && settings.hasCompletedOnboarding && !onWelcomeScreen)
     }
 }
 
@@ -212,6 +230,15 @@ private fun RouteScreen(
         Route.Settings -> SettingsScreen(vm, onBack = back)
         Route.About -> AboutScreen(onBack = back, onOpenCredits = { vm.navigate(Route.Credits) })
         Route.Credits -> CreditsScreen(onBack = back)
+        Route.Welcome -> WelcomeOnboardingScreen(
+            vm = vm,
+            contactsGranted = contactsGranted,
+            onRequestPermissions = requestPermissions,
+            onComplete = {
+                vm.setHasCompletedOnboarding(true)
+                back()
+            },
+        )
     }
 }
 

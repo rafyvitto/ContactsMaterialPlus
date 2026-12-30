@@ -59,6 +59,7 @@ sealed interface Route {
     data object Settings : Route
     data object About : Route
     data object Credits : Route
+    data object Welcome : Route
 }
 
 /** Values handed to the editor by an INSERT intent or an "add to contacts" action. */
@@ -142,6 +143,11 @@ class ContactsViewModel(app: Application) : AndroidViewModel(app) {
     // ---- Data -----------------------------------------------------------------------------------
     val settings: StateFlow<AppSettings> = container.settings.settings
         .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
+
+    /** True once DataStore has emitted the persisted settings snapshot (prevents first-frame onboarding flash). */
+    val settingsLoaded: StateFlow<Boolean> = container.settings.settings
+        .map { true }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /** Every contact, regardless of the account filter. */
     val allContacts: StateFlow<List<Contact>> =
@@ -490,4 +496,5 @@ class ContactsViewModel(app: Application) : AndroidViewModel(app) {
         labelFilter = null
     }
     fun setDefaultAccount(key: String?) = viewModelScope.launch { container.settings.setDefaultAccount(key) }
+    fun setHasCompletedOnboarding(v: Boolean) = viewModelScope.launch { container.settings.setHasCompletedOnboarding(v) }
 }

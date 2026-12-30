@@ -38,6 +38,8 @@ data class AppSettings(
     val showLabelChips: Boolean = true,
     /** Duplicate suggestions the user dismissed (group keys). */
     val dismissedDuplicates: Set<String> = emptySet(),
+    /** Whether the user has completed or skipped the Welcome onboarding showcase. */
+    val hasCompletedOnboarding: Boolean = false,
 )
 
 class SettingsRepository(private val context: Context) {
@@ -58,6 +60,7 @@ class SettingsRepository(private val context: Context) {
         val phoneticNames = booleanPreferencesKey("phonetic_names")
         val showLabelChips = booleanPreferencesKey("show_label_chips")
         val dismissedDuplicates = stringPreferencesKey("dismissed_duplicates")
+        val hasCompletedOnboarding = booleanPreferencesKey("has_completed_onboarding")
     }
 
     val settings: Flow<AppSettings> = context.settingsStore.data.map { it.toSettings() }
@@ -80,6 +83,7 @@ class SettingsRepository(private val context: Context) {
         phoneticNames = this[Keys.phoneticNames] ?: false,
         showLabelChips = this[Keys.showLabelChips] ?: true,
         dismissedDuplicates = this[Keys.dismissedDuplicates]?.split(SEPARATOR)?.filter { it.isNotBlank() }?.toSet().orEmpty(),
+        hasCompletedOnboarding = this[Keys.hasCompletedOnboarding] ?: false,
     )
 
     suspend fun setDarkTheme(option: DarkThemeOption) = context.settingsStore.edit { it[Keys.darkTheme] = option.key }
@@ -96,6 +100,7 @@ class SettingsRepository(private val context: Context) {
     suspend fun setShowLabelChips(value: Boolean) = context.settingsStore.edit { it[Keys.showLabelChips] = value }
     suspend fun setAccountFilter(key: String?) = context.settingsStore.edit { it[Keys.accountFilter] = key.orEmpty() }
     suspend fun setDefaultAccount(key: String?) = context.settingsStore.edit { it[Keys.defaultAccount] = key.orEmpty() }
+    suspend fun setHasCompletedOnboarding(value: Boolean) = context.settingsStore.edit { it[Keys.hasCompletedOnboarding] = value }
     suspend fun dismissDuplicate(groupKey: String) = context.settingsStore.edit {
         val current = it[Keys.dismissedDuplicates]?.split(SEPARATOR).orEmpty().filter { k -> k.isNotBlank() }
         it[Keys.dismissedDuplicates] = (current + groupKey).distinct().joinToString(SEPARATOR)
