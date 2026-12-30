@@ -25,17 +25,17 @@
 ---
 
 <p align="center">
-  <img src="docs/feature-showcase.svg" width="920" alt="Animated feature showcase of ContactsMaterial+: Contacts &amp; Search, Contact Page &amp; Quick Actions, Highlights &amp; Birthdays, Fix &amp; Manage, and Three Design Systems &amp; Foldable Two-Pane UI" />
+  <img src="docs/feature-showcase.svg" width="920" alt="Animated feature showcase of ContactsMaterial+: Contacts &amp; Search, Contact Page &amp; Quick Actions, Highlights &amp; Birthdays, Fix &amp; Manage, and Four Design Systems &amp; Foldable Two-Pane UI" />
 </p>
 
 ## Screenshots
 
-> Contact photos, names and phone numbers have been blurred for privacy. All screenshots use the Material 3 Frosted design.
+> Contact photos, names and phone numbers have been blurred for privacy. Contacts and Fix & manage use Material 3 Frosted; Settings shows Aurora Expressive.
 
 | Contacts | Fix & manage | Settings |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/contacts-frosted.jpg" width="220" alt="Contacts tab: search bar, label filter chips, contact count, favorites with stars, A to Z fast scroller, create-contact button and the floating Contacts / Highlights / Fix & manage navigation bar" /> | <img src="docs/screenshots/fix-and-manage.jpg" width="220" alt="Fix & manage tab: Merge & fix with 4 suggestions, Import from file, Export to file, Labels, Trash, Contacts to display and Settings" /> | <img src="docs/screenshots/settings.jpg" width="220" alt="Settings: System / Light / Dark theme, design system picker (Expressive, Frosted, Liquid Glass), bar shape, accent colors and color styles" /> |
-| Favorites on top, then everyone A–Z with a letter scroller. Filter by label with the chips. | Duplicate suggestions, import / export, labels, trash and which accounts to show. | Three design systems, light / dark, accent color and color style. |
+| <img src="docs/screenshots/contacts-frosted.jpg" width="220" alt="Contacts tab: search bar, label filter chips, contact count, favorites with stars, A to Z fast scroller, create-contact button and the floating Contacts / Highlights / Fix & manage navigation bar" /> | <img src="docs/screenshots/fix-and-manage.jpg" width="220" alt="Fix & manage tab: Merge & fix with 4 suggestions, Import from file, Export to file, Labels, Trash, Contacts to display and Settings" /> | <img src="docs/screenshots/settings.jpg" width="220" alt="Settings in Aurora Expressive: Hero Banner, four design systems (Expressive, Aurora Expressive, Frosted, Liquid Glass), System / Dark / Light color mode, Aurora rim glow slider, Scalloped M3E badges toggle, and One UI navigation bar style" /> |
+| Favorites on top, then everyone A–Z with a letter scroller. Filter by label with the chips. | Duplicate suggestions, import / export, labels, trash and which accounts to show. | Four design systems (including Aurora Expressive), rim glow, scalloped badges, One UI nav bar, and color mode. |
 
 ### Foldables & tablets
 
