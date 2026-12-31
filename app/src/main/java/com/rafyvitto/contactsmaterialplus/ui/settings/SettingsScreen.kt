@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -25,6 +24,7 @@ import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Palette
@@ -63,13 +63,17 @@ import com.rafyvitto.contactsmaterialplus.ui.components.AccountPickerDialog
 import com.rafyvitto.contactsmaterialplus.ui.components.PageScaffold
 import com.rafyvitto.contactsmaterialplus.ui.theme.AccentColorOption
 import com.rafyvitto.contactsmaterialplus.ui.theme.AuroraGlowSlider
-import com.rafyvitto.contactsmaterialplus.ui.theme.AuroraPalette
 import com.rafyvitto.contactsmaterialplus.ui.theme.ColorStyleOption
 import com.rafyvitto.contactsmaterialplus.ui.theme.DarkThemeOption
 import com.rafyvitto.contactsmaterialplus.ui.theme.DesignSystem
 import com.rafyvitto.contactsmaterialplus.ui.theme.ExpressiveSwitch
+import com.rafyvitto.contactsmaterialplus.ui.theme.LocalGlass
 import com.rafyvitto.contactsmaterialplus.ui.theme.M3ExpressiveMotion
 import com.rafyvitto.contactsmaterialplus.ui.theme.M3ExpressivePolygons
+import com.rafyvitto.contactsmaterialplus.ui.theme.RedCrimsonAccentPreset
+import com.rafyvitto.contactsmaterialplus.ui.theme.RedCrimsonPalette
+import com.rafyvitto.contactsmaterialplus.ui.theme.RedCrimsonSurfaceMode
+import com.rafyvitto.contactsmaterialplus.ui.theme.redCrimsonBorder
 import kotlin.math.roundToInt
 
 @Composable
@@ -106,19 +110,34 @@ fun SettingsScreen(vm: ContactsViewModel, onBack: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {
                 // ---- Active Design System Hero Banner -------------------------------------------
-                val heroBrush = remember(theme.designSystem, cs.primary, cs.tertiary) {
-                    designSystemHeroBrush(theme.designSystem, cs.primary, cs.tertiary)
+                val glass = LocalGlass.current
+                val heroBrush = remember(theme.designSystem, theme.redCrimsonAccent, cs.primary, cs.tertiary) {
+                    designSystemHeroBrush(
+                        system = theme.designSystem,
+                        primary = cs.primary,
+                        tertiary = cs.tertiary,
+                        redCrimsonAccent = theme.redCrimsonAccent,
+                    )
                 }
                 SettingsHeroBanner(
                     title = theme.designSystem.label,
                     subtitle = theme.designSystem.description,
                     icon = designSystemIcon(theme.designSystem),
                     brush = heroBrush,
-                    badgeText = theme.darkTheme.label,
+                    badgeText = if (theme.designSystem == DesignSystem.RED_CRIMSON) {
+                        theme.redCrimsonSurfaceMode.label
+                    } else {
+                        theme.darkTheme.label
+                    },
                     iconShape = if (theme.designSystem == DesignSystem.AURORA && theme.scallopedBadges) {
                         M3ExpressivePolygons.Cookie9Sided
                     } else {
                         RoundedCornerShape(15.dp)
+                    },
+                    border = if (theme.designSystem == DesignSystem.RED_CRIMSON) {
+                        redCrimsonBorder(glass, emphasized = true, width = 1.25.dp)
+                    } else {
+                        null
                     },
                 )
 
@@ -155,31 +174,37 @@ fun SettingsScreen(vm: ContactsViewModel, onBack: () -> Unit) {
                         )
                     }
 
-                    SettingsRowDivider(inset = 16.dp)
-
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    AnimatedVisibility(
+                        visible = theme.designSystem != DesignSystem.RED_CRIMSON ||
+                            theme.redCrimsonSurfaceMode == RedCrimsonSurfaceMode.SYSTEM,
                     ) {
-                        Text(
-                            text = "Color mode",
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.Medium,
-                        )
-                        SettingsSegmentedTrack(
-                            options = listOf(DarkThemeOption.SYSTEM, DarkThemeOption.DARK, DarkThemeOption.LIGHT),
-                            selected = theme.darkTheme,
-                            label = {
-                                when (it) {
-                                    DarkThemeOption.SYSTEM -> "System"
-                                    DarkThemeOption.DARK -> "Dark"
-                                    DarkThemeOption.LIGHT -> "Light"
-                                }
-                            },
-                            onPick = vm::setDarkTheme,
-                        )
+                        Column(Modifier.fillMaxWidth()) {
+                            SettingsRowDivider(inset = 16.dp)
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Text(
+                                    text = "Color mode",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    fontWeight = FontWeight.Medium,
+                                )
+                                SettingsSegmentedTrack(
+                                    options = listOf(DarkThemeOption.SYSTEM, DarkThemeOption.DARK, DarkThemeOption.LIGHT),
+                                    selected = theme.darkTheme,
+                                    label = {
+                                        when (it) {
+                                            DarkThemeOption.SYSTEM -> "System"
+                                            DarkThemeOption.DARK -> "Dark"
+                                            DarkThemeOption.LIGHT -> "Light"
+                                        }
+                                    },
+                                    onPick = vm::setDarkTheme,
+                                )
+                            }
+                        }
                     }
 
                     AnimatedVisibility(visible = theme.designSystem == DesignSystem.AURORA) {
@@ -236,6 +261,113 @@ fun SettingsScreen(vm: ContactsViewModel, onBack: () -> Unit) {
                                 ExpressiveSwitch(
                                     checked = theme.scallopedBadges,
                                     onCheckedChange = vm::setScallopedBadges,
+                                )
+                            }
+                        }
+                    }
+
+                    AnimatedVisibility(visible = theme.designSystem == DesignSystem.RED_CRIMSON) {
+                        Column(Modifier.fillMaxWidth()) {
+                            SettingsRowDivider(inset = 16.dp)
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = "Surface contrast",
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        fontWeight = FontWeight.Medium,
+                                    )
+                                    Text(
+                                        text = theme.redCrimsonSurfaceMode.label,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = cs.primary,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                }
+                                SettingsSegmentedTrack(
+                                    options = RedCrimsonSurfaceMode.entries,
+                                    selected = theme.redCrimsonSurfaceMode,
+                                    label = { it.label },
+                                    onPick = vm::setRedCrimsonSurfaceMode,
+                                )
+                            }
+
+                            SettingsRowDivider(inset = 16.dp)
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = "Crimson pulse accent",
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        fontWeight = FontWeight.Medium,
+                                    )
+                                    Text(
+                                        text = theme.redCrimsonAccent.label,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = cs.primary,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                }
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .horizontalScroll(rememberScrollState())
+                                        .padding(vertical = 2.dp),
+                                ) {
+                                    RedCrimsonAccentPreset.entries.forEach { preset ->
+                                        RedCrimsonAccentSwatch(
+                                            preset = preset,
+                                            selected = theme.redCrimsonAccent == preset,
+                                            onClick = { vm.setRedCrimsonAccent(preset) },
+                                        )
+                                    }
+                                }
+                            }
+
+                            SettingsRowDivider(inset = 16.dp)
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = "Pulse rim glow",
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        fontWeight = FontWeight.Medium,
+                                    )
+                                    Text(
+                                        text = "${(theme.redCrimsonPulseGlow * 100f).roundToInt()}%",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = cs.primary,
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                }
+                                AuroraGlowSlider(
+                                    value = theme.redCrimsonPulseGlow,
+                                    onValueChange = vm::setRedCrimsonPulseGlow,
                                 )
                             }
                         }
@@ -301,7 +433,10 @@ fun SettingsScreen(vm: ContactsViewModel, onBack: () -> Unit) {
                         )
                     }
 
-                    AnimatedVisibility(visible = theme.designSystem != DesignSystem.AURORA) {
+                    AnimatedVisibility(
+                        visible = theme.designSystem != DesignSystem.AURORA &&
+                            theme.designSystem != DesignSystem.RED_CRIMSON,
+                    ) {
                         Column(Modifier.fillMaxWidth()) {
                             SettingsRowDivider(inset = 16.dp)
                             Column(
@@ -481,6 +616,7 @@ fun SettingsScreen(vm: ContactsViewModel, onBack: () -> Unit) {
 private fun DesignSystem.shortLabel(): String = when (this) {
     DesignSystem.EXPRESSIVE -> "Expressive"
     DesignSystem.AURORA -> "Aurora"
+    DesignSystem.RED_CRIMSON -> "Red Crimson"
     DesignSystem.FROSTED -> "Frosted"
     DesignSystem.LIQUID -> "Liquid"
 }
@@ -488,16 +624,29 @@ private fun DesignSystem.shortLabel(): String = when (this) {
 internal fun designSystemIcon(system: DesignSystem) = when (system) {
     DesignSystem.EXPRESSIVE -> Icons.Filled.Palette
     DesignSystem.AURORA -> Icons.Filled.AutoAwesome
+    DesignSystem.RED_CRIMSON -> Icons.Filled.Bolt
     DesignSystem.FROSTED -> Icons.Filled.AcUnit
     DesignSystem.LIQUID -> Icons.Filled.WaterDrop
 }
 
-internal fun designSystemHeroBrush(system: DesignSystem, primary: Color, tertiary: Color): Brush = when (system) {
+internal fun designSystemHeroBrush(
+    system: DesignSystem,
+    primary: Color,
+    tertiary: Color,
+    redCrimsonAccent: RedCrimsonAccentPreset = RedCrimsonAccentPreset.CRIMSON,
+): Brush = when (system) {
     DesignSystem.AURORA -> Brush.linearGradient(
         colors = listOf(
             Color(0xFF4B2882),
             Color(0xFF3A357A),
             Color(0xFF1A5A88),
+        ),
+    )
+    DesignSystem.RED_CRIMSON -> Brush.linearGradient(
+        colors = listOf(
+            RedCrimsonPalette.CardDark,
+            androidx.compose.ui.graphics.lerp(RedCrimsonPalette.CardHigh, redCrimsonAccent.primaryColor, 0.42f),
+            androidx.compose.ui.graphics.lerp(RedCrimsonPalette.ObsidianBg, redCrimsonAccent.highlightColor, 0.28f),
         ),
     )
     DesignSystem.FROSTED -> Brush.linearGradient(
@@ -520,6 +669,37 @@ internal fun designSystemHeroBrush(system: DesignSystem, primary: Color, tertiar
             tertiary.copy(alpha = 0.88f),
         ),
     )
+}
+
+/** Red Crimson electric accent swatch with glowing ring on selection. */
+@Composable
+private fun RedCrimsonAccentSwatch(
+    preset: RedCrimsonAccentPreset,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val ring by animateDpAsState(if (selected) 3.dp else 0.dp, M3ExpressiveMotion.fastSpatial(), label = "rcRing")
+    val shape = if (selected) RoundedCornerShape(14.dp) else CircleShape
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .border(BorderStroke(ring, preset.highlightColor), CircleShape)
+            .padding(5.dp)
+            .clip(shape)
+            .background(
+                Brush.linearGradient(listOf(preset.primaryColor, preset.highlightColor)),
+            )
+            .clickable(onClick = onClick)
+            .semantics {
+                contentDescription = preset.label
+                this.selected = selected
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        if (selected) {
+            Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+        }
+    }
 }
 
 /** Accent swatch: circle at rest, morphs into a 9-sided cookie when selected. */

@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.ContactsContract
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -20,6 +21,7 @@ import com.rafyvitto.contactsmaterialplus.ui.ContactsViewModel
 import com.rafyvitto.contactsmaterialplus.ui.Prefill
 import com.rafyvitto.contactsmaterialplus.ui.Route
 import com.rafyvitto.contactsmaterialplus.ui.theme.ContactsTheme
+import com.rafyvitto.contactsmaterialplus.ui.theme.resolveDark
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -39,6 +41,15 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) handleIntent(intent)
         setContent {
             val settings by vm.settings.collectAsStateWithLifecycle()
+            val isDark = settings.theme.resolveDark()
+            LaunchedEffect(isDark) {
+                val style = if (isDark) {
+                    SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                } else {
+                    SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+                }
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+            }
             ContactsTheme(options = settings.theme) {
                 ContactsApp(vm)
             }

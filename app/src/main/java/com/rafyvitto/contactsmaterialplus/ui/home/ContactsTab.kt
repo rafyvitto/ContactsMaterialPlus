@@ -211,8 +211,9 @@ private fun LabelChips(
         containerColor = glass.tint(MaterialTheme.colorScheme.surfaceContainerLow),
         selectedContainerColor = glass.tint(MaterialTheme.colorScheme.secondaryContainer),
     )
-    val selectedBorder = com.rafyvitto.contactsmaterialplus.ui.theme.auroraBorder(glass, emphasized = true)
-    val unselectedBorder = com.rafyvitto.contactsmaterialplus.ui.theme.auroraBorder(glass, emphasized = false)
+    val hasCustomRim = glass.isAurora || glass.isRedCrimson
+    val selectedBorder = com.rafyvitto.contactsmaterialplus.ui.theme.glassBorder(glass, emphasized = true)
+    val unselectedBorder = com.rafyvitto.contactsmaterialplus.ui.theme.glassBorder(glass, emphasized = false)
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
@@ -225,7 +226,7 @@ private fun LabelChips(
             onClick = { onSelect(null) },
             label = { Text("All") },
             colors = colors,
-            border = if (glass.isAurora) (if (selected == null) selectedBorder else unselectedBorder) else FilterChipDefaults.filterChipBorder(enabled = true, selected = selected == null),
+            border = if (hasCustomRim) (if (selected == null) selectedBorder else unselectedBorder) else FilterChipDefaults.filterChipBorder(enabled = true, selected = selected == null),
         )
         labels.forEach { (id, title) ->
             val isSelected = selected == id
@@ -235,7 +236,7 @@ private fun LabelChips(
                 label = { Text(title, maxLines = 1) },
                 leadingIcon = { Icon(Icons.AutoMirrored.Outlined.Label, contentDescription = null, modifier = Modifier.size(18.dp)) },
                 colors = colors,
-                border = if (glass.isAurora) (if (isSelected) selectedBorder else unselectedBorder) else FilterChipDefaults.filterChipBorder(enabled = true, selected = isSelected),
+                border = if (hasCustomRim) (if (isSelected) selectedBorder else unselectedBorder) else FilterChipDefaults.filterChipBorder(enabled = true, selected = isSelected),
             )
         }
         FilterChip(
@@ -244,7 +245,7 @@ private fun LabelChips(
             label = { Text("New label") },
             leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp)) },
             colors = colors,
-            border = if (glass.isAurora) unselectedBorder else FilterChipDefaults.filterChipBorder(enabled = true, selected = false),
+            border = if (hasCustomRim) unselectedBorder else FilterChipDefaults.filterChipBorder(enabled = true, selected = false),
         )
     }
 }

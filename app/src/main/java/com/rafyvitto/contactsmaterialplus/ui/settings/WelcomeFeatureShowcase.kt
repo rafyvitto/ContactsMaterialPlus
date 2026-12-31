@@ -90,6 +90,7 @@ import androidx.compose.ui.unit.sp
 import com.rafyvitto.contactsmaterialplus.ui.theme.AuroraPalette
 import com.rafyvitto.contactsmaterialplus.ui.theme.ExpressiveHeroBadge
 import com.rafyvitto.contactsmaterialplus.ui.theme.M3ExpressivePolygons
+import com.rafyvitto.contactsmaterialplus.ui.theme.RedCrimsonPalette
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
@@ -121,12 +122,12 @@ internal object ContactsShowcaseCatalog {
         ContactsShowcaseFeature(
             id = ContactsShowcaseId.DESIGN_SYSTEMS,
             chipLabel = "Themes",
-            eyebrow = "FOUR DESIGN SYSTEMS",
-            title = "Aurora, Liquid Glass & Frost",
-            description = "Switch between Aurora Expressive orchid-to-cyan rims, AGSL refractive Liquid Glass, Haze 2 Material 3 Frosted, and clean M3 Expressive.",
+            eyebrow = "FIVE DESIGN SYSTEMS",
+            title = "Red Crimson, Aurora & Glass",
+            description = "Switch between Red Crimson obsidian OLED & crimson rims, Aurora Expressive orchid-to-cyan rims, AGSL Liquid Glass, Haze 2 Frosted, and M3 Expressive.",
             badgeIcon = Icons.Default.BlurOn,
             badgeShape = M3ExpressivePolygons.Cookie9Sided,
-            highlights = listOf("Aurora Expressive", "AGSL Refraction", "Haze 2 Frosted"),
+            highlights = listOf("Red Crimson OLED", "Aurora Expressive", "AGSL Refraction"),
         ),
         ContactsShowcaseFeature(
             id = ContactsShowcaseId.ONE_UI_NAV,
@@ -492,44 +493,54 @@ private fun ContactsStudioStage(
     }
 }
 
-/** Stage 1: Live Aurora -> Liquid Glass -> M3 Frosted cross-morphing mini-phone. */
+/** Stage 1: Live Red Crimson -> Aurora -> Liquid Glass -> M3 Frosted cross-morphing mini-phone. */
 @Composable
 private fun DesignSystemsStudioRender(phase: Float) {
-    val seg = (phase * 3f) % 3f
+    val seg = (phase * 4f) % 4f
     val modeIdx = seg.toInt()
     val localT = seg - modeIdx
     val blend = ((localT - 0.72f) / 0.28f).coerceIn(0f, 1f)
-    val labels = listOf("Aurora Expressive", "Liquid Glass", "Material 3 Frosted")
-    val nextIdx = (modeIdx + 1) % 3
+    val labels = listOf("Red Crimson", "Aurora Expressive", "Liquid Glass", "Material 3 Frosted")
+    val nextIdx = (modeIdx + 1) % 4
 
     val bgA = when (modeIdx) {
-        0 -> AuroraPalette.Surface
-        1 -> Color(0xFF0E1D33)
+        0 -> RedCrimsonPalette.ObsidianBg
+        1 -> AuroraPalette.Surface
+        2 -> Color(0xFF0E1D33)
         else -> Color(0xFF1A2535)
     }
     val bgB = when (nextIdx) {
-        0 -> AuroraPalette.Surface
-        1 -> Color(0xFF0E1D33)
+        0 -> RedCrimsonPalette.ObsidianBg
+        1 -> AuroraPalette.Surface
+        2 -> Color(0xFF0E1D33)
         else -> Color(0xFF1A2535)
     }
     val phoneBg = lerp(bgA, bgB, blend)
 
     val cardA = when (modeIdx) {
-        0 -> AuroraPalette.Card
-        1 -> Color.White.copy(alpha = 0.10f)
+        0 -> RedCrimsonPalette.CardDark
+        1 -> AuroraPalette.Card
+        2 -> Color.White.copy(alpha = 0.10f)
         else -> Color.White.copy(alpha = 0.16f)
     }
     val cardB = when (nextIdx) {
-        0 -> AuroraPalette.Card
-        1 -> Color.White.copy(alpha = 0.10f)
+        0 -> RedCrimsonPalette.CardDark
+        1 -> AuroraPalette.Card
+        2 -> Color.White.copy(alpha = 0.10f)
         else -> Color.White.copy(alpha = 0.16f)
     }
     val cardFill = lerp(cardA, cardB, blend)
 
     val rimBrush = when (modeIdx) {
-        0 -> Brush.linearGradient(listOf(AuroraPalette.Orchid, AuroraPalette.Iris, AuroraPalette.Cyan))
-        1 -> Brush.linearGradient(listOf(Color.White.copy(alpha = 0.80f), Color(0xFF7DD3FC).copy(alpha = 0.30f), Color.White.copy(alpha = 0.55f)))
+        0 -> Brush.linearGradient(listOf(Color.White.copy(alpha = 0.24f), RedCrimsonPalette.Crimson, RedCrimsonPalette.HotRose, Color.White.copy(alpha = 0.22f)))
+        1 -> Brush.linearGradient(listOf(AuroraPalette.Orchid, AuroraPalette.Iris, AuroraPalette.Cyan))
+        2 -> Brush.linearGradient(listOf(Color.White.copy(alpha = 0.80f), Color(0xFF7DD3FC).copy(alpha = 0.30f), Color.White.copy(alpha = 0.55f)))
         else -> Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.35f), Color.White.copy(alpha = 0.12f)))
+    }
+    val dotColors = if (modeIdx == 0) {
+        listOf(RedCrimsonPalette.Crimson, RedCrimsonPalette.HotRose, Color(0xFF8B5CF6))
+    } else {
+        listOf(AuroraPalette.Orchid, AuroraPalette.Iris, AuroraPalette.Cyan)
     }
 
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -545,7 +556,11 @@ private fun DesignSystemsStudioRender(phase: Float) {
                     .height(198.dp)
                     .clip(RoundedCornerShape(22.dp))
                     .background(phoneBg)
-                    .border(1.5.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(22.dp))
+                    .border(
+                        1.5.dp,
+                        if (modeIdx == 0) RedCrimsonPalette.Crimson.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.22f),
+                        RoundedCornerShape(22.dp),
+                    )
                     .padding(8.dp),
             ) {
                 Column(
@@ -562,11 +577,11 @@ private fun DesignSystemsStudioRender(phase: Float) {
                             .border(1.dp, rimBrush, CircleShape),
                     )
                     // 3 mini contact rows
-                    listOf(AuroraPalette.Orchid, AuroraPalette.Iris, AuroraPalette.Cyan).forEach { dot ->
+                    dotColors.forEach { dot ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(32.dp)
+                                .height(30.dp)
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(cardFill)
                                 .border(0.8.dp, rimBrush, RoundedCornerShape(10.dp))
@@ -576,9 +591,9 @@ private fun DesignSystemsStudioRender(phase: Float) {
                         ) {
                             Box(
                                 Modifier
-                                    .size(16.dp)
-                                    .clip(M3ExpressivePolygons.Cookie9Sided)
-                                    .background(dot.copy(alpha = 0.85f)),
+                                    .size(15.dp)
+                                    .clip(if (modeIdx == 0) CircleShape else M3ExpressivePolygons.Cookie9Sided)
+                                    .background(dot.copy(alpha = 0.88f)),
                             )
                             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Box(Modifier.width(46.dp).height(4.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.78f)))
@@ -591,7 +606,7 @@ private fun DesignSystemsStudioRender(phase: Float) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(24.dp)
+                            .height(22.dp)
                             .clip(CircleShape)
                             .background(cardFill)
                             .border(1.dp, rimBrush, CircleShape),

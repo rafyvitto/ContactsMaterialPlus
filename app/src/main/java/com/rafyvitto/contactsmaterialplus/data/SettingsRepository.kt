@@ -12,6 +12,9 @@ import com.rafyvitto.contactsmaterialplus.ui.theme.AuroraDefaults
 import com.rafyvitto.contactsmaterialplus.ui.theme.ColorStyleOption
 import com.rafyvitto.contactsmaterialplus.ui.theme.DarkThemeOption
 import com.rafyvitto.contactsmaterialplus.ui.theme.DesignSystem
+import com.rafyvitto.contactsmaterialplus.ui.theme.RedCrimsonAccentPreset
+import com.rafyvitto.contactsmaterialplus.ui.theme.RedCrimsonDefaults
+import com.rafyvitto.contactsmaterialplus.ui.theme.RedCrimsonSurfaceMode
 import com.rafyvitto.contactsmaterialplus.ui.theme.ThemeOptions
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -51,6 +54,9 @@ class SettingsRepository(private val context: Context) {
         val designSystem = stringPreferencesKey("design_system")
         val auroraRimGlow = floatPreferencesKey("aurora_rim_glow")
         val scallopedBadges = booleanPreferencesKey("scalloped_badges")
+        val redCrimsonAccent = stringPreferencesKey("red_crimson_accent")
+        val redCrimsonSurfaceMode = stringPreferencesKey("red_crimson_surface_mode")
+        val redCrimsonPulseGlow = floatPreferencesKey("red_crimson_pulse_glow")
         val sortByLastName = booleanPreferencesKey("sort_last_name")
         val lastNameFirst = booleanPreferencesKey("last_name_first")
         val squareBars = booleanPreferencesKey("square_bars")
@@ -73,6 +79,11 @@ class SettingsRepository(private val context: Context) {
             designSystem = DesignSystem.fromKey(this[Keys.designSystem]),
             auroraRimGlow = AuroraDefaults.clampRimGlow(this[Keys.auroraRimGlow] ?: AuroraDefaults.DEFAULT_RIM_GLOW),
             scallopedBadges = this[Keys.scallopedBadges] ?: true,
+            redCrimsonAccent = RedCrimsonAccentPreset.fromKey(this[Keys.redCrimsonAccent]),
+            redCrimsonSurfaceMode = RedCrimsonSurfaceMode.fromKey(this[Keys.redCrimsonSurfaceMode]),
+            redCrimsonPulseGlow = RedCrimsonDefaults.clampPulseGlow(
+                this[Keys.redCrimsonPulseGlow] ?: RedCrimsonDefaults.DEFAULT_PULSE_GLOW,
+            ),
         ),
         sortByLastName = this[Keys.sortByLastName] ?: false,
         lastNameFirst = this[Keys.lastNameFirst] ?: false,
@@ -92,6 +103,9 @@ class SettingsRepository(private val context: Context) {
     suspend fun setDesignSystem(option: DesignSystem) = context.settingsStore.edit { it[Keys.designSystem] = option.key }
     suspend fun setAuroraRimGlow(value: Float) = context.settingsStore.edit { it[Keys.auroraRimGlow] = AuroraDefaults.clampRimGlow(value) }
     suspend fun setScallopedBadges(value: Boolean) = context.settingsStore.edit { it[Keys.scallopedBadges] = value }
+    suspend fun setRedCrimsonAccent(option: RedCrimsonAccentPreset) = context.settingsStore.edit { it[Keys.redCrimsonAccent] = option.key }
+    suspend fun setRedCrimsonSurfaceMode(option: RedCrimsonSurfaceMode) = context.settingsStore.edit { it[Keys.redCrimsonSurfaceMode] = option.key }
+    suspend fun setRedCrimsonPulseGlow(value: Float) = context.settingsStore.edit { it[Keys.redCrimsonPulseGlow] = RedCrimsonDefaults.clampPulseGlow(value) }
     suspend fun setSortByLastName(value: Boolean) = context.settingsStore.edit { it[Keys.sortByLastName] = value }
     suspend fun setLastNameFirst(value: Boolean) = context.settingsStore.edit { it[Keys.lastNameFirst] = value }
     suspend fun setSquareBars(value: Boolean) = context.settingsStore.edit { it[Keys.squareBars] = value }

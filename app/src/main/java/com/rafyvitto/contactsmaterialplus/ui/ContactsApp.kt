@@ -68,6 +68,7 @@ import com.rafyvitto.contactsmaterialplus.ui.theme.AuroraBackdrop
 import com.rafyvitto.contactsmaterialplus.ui.theme.HueBlurBackground
 import com.rafyvitto.contactsmaterialplus.ui.theme.LocalGlass
 import com.rafyvitto.contactsmaterialplus.ui.theme.M3ExpressiveMotion
+import com.rafyvitto.contactsmaterialplus.ui.theme.RedCrimsonBackdrop
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 
@@ -117,7 +118,7 @@ fun ContactsApp(vm: ContactsViewModel) {
 
     val glass = LocalGlass.current
     val appHaze = rememberHazeState()
-    val hasBackdrop = glass.active || glass.isAurora
+    val hasBackdrop = glass.active || glass.isAurora || glass.isRedCrimson
     Box(Modifier.fillMaxSize()) {
         if (glass.active) {
             // Frosted / Liquid Glass: a soft hue field the see-through surfaces sit on.
@@ -134,6 +135,14 @@ fun ContactsApp(vm: ContactsViewModel) {
             AuroraBackdrop(
                 dark = glass.dark,
                 rimGlow = glass.auroraRimGlow,
+            )
+        } else if (glass.isRedCrimson) {
+            // Red Crimson: obsidian / OLED Black canvas with directional electric pulse glow.
+            RedCrimsonBackdrop(
+                accent = glass.redCrimsonAccent,
+                surfaceMode = glass.redCrimsonSurfaceMode,
+                dark = glass.dark,
+                pulseGlow = glass.redCrimsonPulseGlow,
             )
         }
         CompositionLocalProvider(LocalGlass provides glass.copy(hazeState = if (glass.active) appHaze else null)) {

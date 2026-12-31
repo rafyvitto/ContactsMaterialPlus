@@ -72,8 +72,10 @@ import com.rafyvitto.contactsmaterialplus.ui.theme.ExpressiveButton
 import com.rafyvitto.contactsmaterialplus.ui.theme.ExpressiveButtonSize
 import com.rafyvitto.contactsmaterialplus.ui.theme.ExpressiveButtonVariant
 import com.rafyvitto.contactsmaterialplus.ui.theme.ExpressiveHeroBadge
+import com.rafyvitto.contactsmaterialplus.ui.theme.LocalGlass
 import com.rafyvitto.contactsmaterialplus.ui.theme.M3ExpressiveMotion
 import com.rafyvitto.contactsmaterialplus.ui.theme.M3ExpressivePolygons
+import com.rafyvitto.contactsmaterialplus.ui.theme.redCrimsonBorder
 
 private enum class WelcomeStep(val tag: String, val title: String, val subtitle: String) {
     FEATURE_TOUR(
@@ -84,7 +86,7 @@ private enum class WelcomeStep(val tag: String, val title: String, val subtitle:
     VISUAL_STYLE(
         tag = "VISUAL STYLE",
         title = "Pick your design system",
-        subtitle = "Choose Aurora Expressive, Material 3 Frosted, Liquid Glass, or clean Material 3 Expressive.",
+        subtitle = "Choose Red Crimson, Aurora Expressive, Material 3 Frosted, Liquid Glass, or Material 3 Expressive.",
     ),
     NAVIGATION_DISPLAY(
         tag = "NAVIGATION & LIST",
@@ -258,19 +260,34 @@ fun WelcomeOnboardingScreen(
                             }
 
                             WelcomeStep.VISUAL_STYLE -> {
-                                val heroBrush = remember(theme.designSystem, cs.primary, cs.tertiary) {
-                                    designSystemHeroBrush(theme.designSystem, cs.primary, cs.tertiary)
+                                val glass = LocalGlass.current
+                                val heroBrush = remember(theme.designSystem, theme.redCrimsonAccent, cs.primary, cs.tertiary) {
+                                    designSystemHeroBrush(
+                                        system = theme.designSystem,
+                                        primary = cs.primary,
+                                        tertiary = cs.tertiary,
+                                        redCrimsonAccent = theme.redCrimsonAccent,
+                                    )
                                 }
                                 SettingsHeroBanner(
                                     title = theme.designSystem.label,
                                     subtitle = theme.designSystem.description,
                                     icon = designSystemIcon(theme.designSystem),
                                     brush = heroBrush,
-                                    badgeText = theme.darkTheme.label,
+                                    badgeText = if (theme.designSystem == DesignSystem.RED_CRIMSON) {
+                                        theme.redCrimsonSurfaceMode.label
+                                    } else {
+                                        theme.darkTheme.label
+                                    },
                                     iconShape = if (theme.designSystem == DesignSystem.AURORA) {
                                         M3ExpressivePolygons.Cookie9Sided
                                     } else {
                                         RoundedCornerShape(15.dp)
+                                    },
+                                    border = if (theme.designSystem == DesignSystem.RED_CRIMSON) {
+                                        redCrimsonBorder(glass, emphasized = true, width = 1.25.dp)
+                                    } else {
+                                        null
                                     },
                                 )
 

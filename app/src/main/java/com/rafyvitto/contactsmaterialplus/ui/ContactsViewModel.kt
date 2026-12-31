@@ -27,6 +27,8 @@ import com.rafyvitto.contactsmaterialplus.ui.theme.AccentColorOption
 import com.rafyvitto.contactsmaterialplus.ui.theme.ColorStyleOption
 import com.rafyvitto.contactsmaterialplus.ui.theme.DarkThemeOption
 import com.rafyvitto.contactsmaterialplus.ui.theme.DesignSystem
+import com.rafyvitto.contactsmaterialplus.ui.theme.RedCrimsonAccentPreset
+import com.rafyvitto.contactsmaterialplus.ui.theme.RedCrimsonSurfaceMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -481,6 +483,9 @@ class ContactsViewModel(app: Application) : AndroidViewModel(app) {
     fun setDesignSystem(o: DesignSystem) = viewModelScope.launch { container.settings.setDesignSystem(o) }
     fun setAuroraRimGlow(v: Float) = viewModelScope.launch { container.settings.setAuroraRimGlow(v) }
     fun setScallopedBadges(v: Boolean) = viewModelScope.launch { container.settings.setScallopedBadges(v) }
+    fun setRedCrimsonAccent(o: RedCrimsonAccentPreset) = viewModelScope.launch { container.settings.setRedCrimsonAccent(o) }
+    fun setRedCrimsonSurfaceMode(o: RedCrimsonSurfaceMode) = viewModelScope.launch { container.settings.setRedCrimsonSurfaceMode(o) }
+    fun setRedCrimsonPulseGlow(v: Float) = viewModelScope.launch { container.settings.setRedCrimsonPulseGlow(v) }
     fun setSquareBars(v: Boolean) = viewModelScope.launch { container.settings.setSquareBars(v) }
     fun setOneUiNavBar(v: Boolean) = viewModelScope.launch { container.settings.setOneUiNavBar(v) }
     fun setSortByLastName(v: Boolean) = viewModelScope.launch { container.settings.setSortByLastName(v) }

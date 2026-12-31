@@ -60,6 +60,7 @@ import com.rafyvitto.contactsmaterialplus.ui.theme.LocalGlass
 import com.rafyvitto.contactsmaterialplus.ui.theme.M3ExpressivePolygons
 import com.rafyvitto.contactsmaterialplus.ui.theme.OpaqueSurfaces
 import com.rafyvitto.contactsmaterialplus.ui.theme.auroraBorder
+import com.rafyvitto.contactsmaterialplus.ui.theme.redCrimsonBorder
 import com.rafyvitto.contactsmaterialplus.update.GitHubRelease
 import com.rafyvitto.contactsmaterialplus.update.GitHubUpdateManager
 import com.rafyvitto.contactsmaterialplus.update.GitHubUpdateMath
@@ -159,6 +160,7 @@ private fun GitHubUpdateDialogCard(
     }
     val plainNotes = remember(release.body) { GitHubUpdateMath.plainNotes(release.body) }
     val cardBorder = auroraBorder(glass, emphasized = true, width = 1.25.dp)
+        ?: redCrimsonBorder(glass, emphasized = true, width = 1.25.dp)
         ?: BorderStroke(1.25.dp, cs.primary.copy(alpha = 0.45f))
 
     Surface(

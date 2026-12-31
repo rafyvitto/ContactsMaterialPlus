@@ -27,19 +27,29 @@ data class ThemeOptions(
     val designSystem: DesignSystem = DesignSystem.EXPRESSIVE,
     val auroraRimGlow: Float = AuroraDefaults.DEFAULT_RIM_GLOW,
     val scallopedBadges: Boolean = true,
+    val redCrimsonAccent: RedCrimsonAccentPreset = RedCrimsonAccentPreset.CRIMSON,
+    val redCrimsonSurfaceMode: RedCrimsonSurfaceMode = RedCrimsonSurfaceMode.OBSIDIAN,
+    val redCrimsonPulseGlow: Float = RedCrimsonDefaults.DEFAULT_PULSE_GLOW,
 )
 
 @Composable
-fun ThemeOptions.resolveDark(): Boolean = when (darkTheme) {
-    DarkThemeOption.SYSTEM -> isSystemInDarkTheme()
-    DarkThemeOption.DARK -> true
-    DarkThemeOption.LIGHT -> false
+fun ThemeOptions.resolveDark(): Boolean {
+    val requested = when (darkTheme) {
+        DarkThemeOption.SYSTEM -> isSystemInDarkTheme()
+        DarkThemeOption.DARK -> true
+        DarkThemeOption.LIGHT -> false
+    }
+    return if (designSystem == DesignSystem.RED_CRIMSON) {
+        RedCrimsonDefaults.resolveIsDark(redCrimsonSurfaceMode, requested)
+    } else {
+        requested
+    }
 }
 
 /**
  * Root Material 3 Expressive theme: official [MaterialExpressiveTheme] + [MotionScheme.expressive]
- * layered with MotoFoldCher's seed-based color generator, typography, shape tokens, and the
- * signature **Aurora Expressive** palette.
+ * layered with MotoFoldCher's seed-based color generator, typography, shape tokens, the signature
+ * **Aurora Expressive** palette, and the **Red Crimson** obsidian OLED telemetry design system.
  *
  * With the Frosted or Liquid Glass [DesignSystem] it also provides [LocalGlass] and the tilt-driven
  * [LocalLiquidLightState]. When [translucentSurfaces] is true the surface tokens turn see-through
@@ -56,20 +66,28 @@ fun ContactsTheme(
     val context = LocalContext.current
     val useDark = forceDark ?: options.resolveDark()
     val mode = options.designSystem
-    val baseScheme = remember(context, options, useDark) {
-        buildContactsColorScheme(context, options, useDark)
+    val effectiveDark = if (mode == DesignSystem.RED_CRIMSON) {
+        RedCrimsonDefaults.resolveIsDark(options.redCrimsonSurfaceMode, useDark)
+    } else {
+        useDark
+    }
+    val baseScheme = remember(context, options, effectiveDark) {
+        buildContactsColorScheme(context, options, effectiveDark)
     }
     val glassSurfaces = translucentSurfaces && mode.isGlass
-    val colorScheme = remember(baseScheme, glassSurfaces, mode, useDark) {
-        if (glassSurfaces) baseScheme.withGlass(mode, useDark) else baseScheme
+    val colorScheme = remember(baseScheme, glassSurfaces, mode, effectiveDark) {
+        if (glassSurfaces) baseScheme.withGlass(mode, effectiveDark) else baseScheme
     }
     val glass = GlassSpec(
         mode = mode,
-        dark = useDark,
+        dark = effectiveDark,
         opaqueScheme = if (glassSurfaces) baseScheme else null,
         hazeState = LocalGlass.current.hazeState,
         auroraRimGlow = options.auroraRimGlow,
         scallopedBadges = options.scallopedBadges,
+        redCrimsonAccent = options.redCrimsonAccent,
+        redCrimsonSurfaceMode = options.redCrimsonSurfaceMode,
+        redCrimsonPulseGlow = options.redCrimsonPulseGlow,
     )
     val light = rememberLiquidLightDirection(enabled = mode == DesignSystem.LIQUID)
     CompositionLocalProvider(LocalGlass provides glass, LocalLiquidLightState provides light) {
@@ -85,10 +103,17 @@ fun ContactsTheme(
 
 /**
  * Generates a Material 3 [ColorScheme] from the selected [AccentColorOption] (wallpaper dynamic seed
- * on Android 12+) and [ColorStyleOption], or returns the signature [buildAuroraColorScheme] palette
- * when [DesignSystem.AURORA] is active.
+ * on Android 12+) and [ColorStyleOption], or returns the signature [buildAuroraColorScheme] /
+ * [buildRedCrimsonColorScheme] palette when [DesignSystem.AURORA] or [DesignSystem.RED_CRIMSON] is active.
  */
 fun buildContactsColorScheme(context: Context, options: ThemeOptions, useDark: Boolean): ColorScheme {
+    if (options.designSystem == DesignSystem.RED_CRIMSON) {
+        return buildRedCrimsonColorScheme(
+            preset = options.redCrimsonAccent,
+            surfaceMode = options.redCrimsonSurfaceMode,
+            useDark = useDark,
+        )
+    }
     if (options.designSystem == DesignSystem.AURORA) {
         return buildAuroraColorScheme(useDark)
     }

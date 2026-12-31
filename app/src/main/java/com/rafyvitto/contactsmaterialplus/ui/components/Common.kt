@@ -59,9 +59,10 @@ fun PageScaffold(
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val glass = com.rafyvitto.contactsmaterialplus.ui.theme.LocalGlass.current
+    val usesCustomBackdrop = glass.isAurora || glass.isRedCrimson
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = if (glass.isAurora) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surface,
+        containerColor = if (usesCustomBackdrop) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surface,
         topBar = {
             LargeFlexibleTopAppBar(
                 title = { Text(title, fontWeight = FontWeight.Bold) },
@@ -76,8 +77,8 @@ fun PageScaffold(
                 actions = actions,
                 scrollBehavior = scrollBehavior,
                 colors = TopAppBarDefaults.topAppBarColors(
-                    // On glass / Aurora the page backdrop already sits behind the scaffold.
-                    containerColor = if (glass.active || glass.isAurora) {
+                    // On glass / Aurora / Red Crimson the page backdrop already sits behind the scaffold.
+                    containerColor = if (glass.active || usesCustomBackdrop) {
                         androidx.compose.ui.graphics.Color.Transparent
                     } else {
                         MaterialTheme.colorScheme.surface

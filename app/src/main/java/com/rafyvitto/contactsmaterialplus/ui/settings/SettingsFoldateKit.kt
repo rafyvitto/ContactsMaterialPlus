@@ -51,7 +51,6 @@ import androidx.compose.ui.unit.sp
 import com.rafyvitto.contactsmaterialplus.ui.theme.ExpressiveSwitch
 import com.rafyvitto.contactsmaterialplus.ui.theme.LocalGlass
 import com.rafyvitto.contactsmaterialplus.ui.theme.M3ExpressivePolygons
-import com.rafyvitto.contactsmaterialplus.ui.theme.auroraBorder
 import com.rafyvitto.contactsmaterialplus.ui.theme.glassBorder
 import com.rafyvitto.contactsmaterialplus.ui.theme.glassSheen
 
@@ -83,7 +82,7 @@ internal fun SettingsSectionGroup(
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.75.sp,
-                color = if (glass.isAurora) cs.primary else cs.onSurfaceVariant,
+                color = if (glass.isAurora || glass.isRedCrimson) cs.primary else cs.onSurfaceVariant,
                 modifier = Modifier.padding(start = 16.dp),
             )
         }
@@ -315,11 +314,12 @@ internal fun <T> SettingsSegmentedTrack(
     val glass = LocalGlass.current
     val dark = (glass.opaqueScheme ?: cs).surface.luminance() < 0.5f
 
+    val hasCustomRim = glass.isAurora || glass.isRedCrimson
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clip(CircleShape)
-            .background(if (glass.isAurora) cs.surfaceContainer else cs.surfaceContainerHigh)
+            .background(if (hasCustomRim) cs.surfaceContainer else cs.surfaceContainerHigh)
             .padding(3.dp),
     ) {
         options.forEach { option ->
@@ -327,18 +327,18 @@ internal fun <T> SettingsSegmentedTrack(
             val bg by animateColorAsState(
                 targetValue = when {
                     !on -> Color.Transparent
-                    glass.isAurora -> cs.primaryContainer
+                    hasCustomRim -> cs.primaryContainer
                     dark -> cs.surfaceContainerHighest
                     else -> Color.White
                 },
                 animationSpec = tween(180),
                 label = "SettingsSegBg",
             )
-            val rim = if (on && glass.isAurora) auroraBorder(glass, emphasized = true, width = 1.dp) else null
+            val rim = if (on && hasCustomRim) glassBorder(glass, emphasized = true) else null
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .then(if (on && !dark && !glass.isAurora) Modifier.shadow(2.dp, CircleShape, clip = false) else Modifier)
+                    .then(if (on && !dark && !hasCustomRim) Modifier.shadow(2.dp, CircleShape, clip = false) else Modifier)
                     .clip(CircleShape)
                     .background(bg)
                     .then(rim?.let { Modifier.border(it, CircleShape) } ?: Modifier)
@@ -372,6 +372,7 @@ internal fun <T> SettingsChoicePills(
 ) {
     val cs = MaterialTheme.colorScheme
     val glass = LocalGlass.current
+    val hasCustomRim = glass.isAurora || glass.isRedCrimson
     FlowRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -381,9 +382,9 @@ internal fun <T> SettingsChoicePills(
             val on = option == selected
             val bg by animateColorAsState(
                 targetValue = when {
-                    on && glass.isAurora -> cs.primaryContainer
+                    on && hasCustomRim -> cs.primaryContainer
                     on -> cs.primary
-                    glass.isAurora -> cs.surfaceContainer
+                    hasCustomRim -> cs.surfaceContainer
                     else -> cs.surfaceContainerHigh
                 },
                 animationSpec = tween(180),
@@ -391,14 +392,14 @@ internal fun <T> SettingsChoicePills(
             )
             val fg by animateColorAsState(
                 targetValue = when {
-                    on && glass.isAurora -> cs.onPrimaryContainer
+                    on && hasCustomRim -> cs.onPrimaryContainer
                     on -> cs.onPrimary
                     else -> cs.onSurface
                 },
                 animationSpec = tween(180),
                 label = "SettingsPillFg",
             )
-            val rim = if (glass.isAurora) auroraBorder(glass, emphasized = on, width = if (on) 1.25.dp else 0.8.dp) else null
+            val rim = if (hasCustomRim) glassBorder(glass, emphasized = on) else null
             Row(
                 modifier = Modifier
                     .clip(CircleShape)
@@ -431,13 +432,16 @@ internal fun SettingsHeroBanner(
     brush: Brush,
     badgeText: String? = null,
     iconShape: Shape = RoundedCornerShape(15.dp),
+    border: BorderStroke? = null,
     modifier: Modifier = Modifier,
 ) {
+    val shape = RoundedCornerShape(24.dp)
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
+            .clip(shape)
             .background(brush)
+            .then(border?.let { Modifier.border(it, shape) } ?: Modifier)
             .padding(horizontal = 18.dp, vertical = 16.dp),
     ) {
         Row(

@@ -171,7 +171,7 @@ fun HomeScreen(
 
     HomeNavigationFrame(glassActive = useFloatingBar, selected = shownTab, badges = badges, onSelect = selectTab) {
         Scaffold(
-            containerColor = if (glass.isAurora) Color.Transparent else MaterialTheme.colorScheme.surface,
+            containerColor = if (glass.isAurora || glass.isRedCrimson) Color.Transparent else MaterialTheme.colorScheme.surface,
             bottomBar = {
                 when {
                     oneUiNav -> OneUiNavBar(
@@ -288,7 +288,11 @@ private fun SearchPill(
     var menu by remember { mutableStateOf(false) }
     val corner by animateDpAsState(BarShapeMath.searchCornerDp(squared).dp, M3ExpressiveMotion.defaultSpatial(), label = "searchCorner")
     val shape = RoundedCornerShape(corner)
-    val fill = if (glass.isAurora) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surfaceContainerHigh
+    val fill = if (glass.isAurora || glass.isRedCrimson) {
+        MaterialTheme.colorScheme.surfaceContainerLow
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHigh
+    }
     Surface(
         shape = shape,
         color = Color.Transparent,
